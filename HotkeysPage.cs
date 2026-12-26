@@ -14,7 +14,7 @@ public sealed class HotkeysPage : UserControl
         _owner = owner;
         BackColor = Theme.Bg;
         AutoScroll = true;
-        Padding = new Padding(22, 16, 22, 16);
+        Padding = new Padding(24, 20, 24, 20);
 
         var title = new Label
         {
@@ -23,21 +23,21 @@ public sealed class HotkeysPage : UserControl
             ForeColor = Theme.Text,
             BackColor = Theme.Bg,
             AutoSize = true,
-            Location = new Point(0, 0)
+            Location = new Point(24, 20)
         };
         var subtitle = new Label
         {
-            Text = "Управляй прицелом прямо из игры — клавиши работают глобально, даже когда окно свёрнуто в трей.",
+            Text = "Клавиши работают глобально, в том числе когда окно свёрнуто в трей.",
             Font = Theme.FontRegular,
             ForeColor = Theme.TextMuted,
             BackColor = Theme.Bg,
             AutoSize = true,
-            Location = new Point(2, 36)
+            Location = new Point(25, 56)
         };
         Controls.Add(title);
         Controls.Add(subtitle);
 
-        int y = 72;
+        int y = 92;
 
         // 1. Управление
         var s1 = new SectionPanel("Управление с клавиатуры", 164)
@@ -160,6 +160,7 @@ public sealed class HotkeysPage : UserControl
     private void AddSection(SectionPanel section, ref int y)
     {
         _sections.Add(section);
+        section.Left = Padding.Left;
         Controls.Add(section);
         y += section.Height + 12;
     }
@@ -167,7 +168,11 @@ public sealed class HotkeysPage : UserControl
     private void LayoutSections()
     {
         int w = Math.Max(600, ClientSize.Width - Padding.Horizontal - 2);
-        foreach (var s in _sections) s.Width = w;
+        foreach (var s in _sections)
+        {
+            s.Left = Padding.Left;
+            s.Width = w;
+        }
     }
 
     private void HotkeyCombo_Changed(object? sender, EventArgs e)
@@ -184,7 +189,7 @@ public sealed class HotkeysPage : UserControl
     public void SetStatus(string message, bool ok)
     {
         _status.Text = message;
-        _status.ForeColor = ok ? Color.FromArgb(123, 216, 143) : Theme.Danger;
+        _status.ForeColor = ok ? Theme.Green : Theme.Danger;
     }
 
     public void RefreshFromSettings()

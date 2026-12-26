@@ -14,7 +14,7 @@ public sealed class SettingsPage : UserControl
         _owner = owner;
         BackColor = Theme.Bg;
         AutoScroll = true;
-        Padding = new Padding(22, 16, 22, 16);
+        Padding = new Padding(24, 20, 24, 20);
 
         var title = new Label
         {
@@ -23,21 +23,21 @@ public sealed class SettingsPage : UserControl
             ForeColor = Theme.Text,
             BackColor = Theme.Bg,
             AutoSize = true,
-            Location = new Point(0, 0)
+            Location = new Point(24, 20)
         };
         var subtitle = new Label
         {
-            Text = "Поведение приложения, расположение настроек и информация о программе.",
+            Text = "Поведение, файлы настроек и информация о программе.",
             Font = Theme.FontRegular,
             ForeColor = Theme.TextMuted,
             BackColor = Theme.Bg,
             AutoSize = true,
-            Location = new Point(2, 36)
+            Location = new Point(25, 56)
         };
         Controls.Add(title);
         Controls.Add(subtitle);
 
-        int y = 72;
+        int y = 92;
 
         // 1. Поведение
         var s1 = new SectionPanel("Поведение", 132)
@@ -117,10 +117,10 @@ public sealed class SettingsPage : UserControl
             Text = "Выход из приложения",
             Location = new Point(370, 80),
             Size = new Size(200, 34),
-            FillColor = Color.FromArgb(43, 26, 30),
-            HoverColor = Color.FromArgb(60, 32, 37),
-            PressedColor = Color.FromArgb(76, 38, 44),
-            BorderColor = Color.FromArgb(95, 46, 52),
+            FillColor = Theme.Surface,
+            HoverColor = Theme.SurfaceHover,
+            PressedColor = Theme.SurfaceLight,
+            BorderColor = Theme.BorderLight,
             TextColor = Theme.Danger
         };
         exitBtn.Click += (_, _) => _owner.ExitApplication();
@@ -185,6 +185,7 @@ public sealed class SettingsPage : UserControl
     private void AddSection(SectionPanel section, ref int y)
     {
         _sections.Add(section);
+        section.Left = Padding.Left;
         Controls.Add(section);
         y += section.Height + 12;
     }
@@ -192,7 +193,11 @@ public sealed class SettingsPage : UserControl
     private void LayoutSections()
     {
         int w = Math.Max(600, ClientSize.Width - Padding.Horizontal - 2);
-        foreach (var s in _sections) s.Width = w;
+        foreach (var s in _sections)
+        {
+            s.Left = Padding.Left;
+            s.Width = w;
+        }
     }
 
     private void OpenSettingsFolder()

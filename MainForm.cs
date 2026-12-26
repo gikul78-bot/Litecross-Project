@@ -159,14 +159,14 @@ public sealed class MainForm : Form
         // Правая часть
         var right = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Bg, Margin = Padding.Empty };
         _pageHost = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Bg };
-        _topBar = new Panel { Dock = DockStyle.Top, Height = 64, BackColor = Theme.TopBarBg };
+        _topBar = new Panel { Dock = DockStyle.Top, Height = 56, BackColor = Theme.TopBarBg };
         _topBar.Paint += TopBar_Paint;
         _topBar.MouseDown += DragWindow;
         _topBar.DoubleClick += (_, _) => ToggleMaximize();
 
         _profileCombo = new DarkComboBox
         {
-            Location = new Point(22, 17),
+            Location = new Point(22, 13),
             Size = new Size(250, 30),
             Font = Theme.FontMedium
         };
@@ -175,13 +175,13 @@ public sealed class MainForm : Form
         _addButton = new RoundedButton
         {
             Text = "+",
-            Font = new Font("Segoe UI", 13f, FontStyle.Bold),
-            Location = new Point(282, 14),
+            Font = new Font("Segoe UI Semibold", 12.5f, FontStyle.Regular),
+            Location = new Point(282, 10),
             Size = new Size(36, 36),
-            CornerRadius = 10,
-            FillColor = Theme.SurfaceLight,
+            CornerRadius = 6,
+            FillColor = Theme.Surface,
             HoverColor = Theme.SurfaceHover,
-            PressedColor = Theme.BorderLight,
+            PressedColor = Theme.SurfaceLight,
             BorderColor = Theme.BorderLight,
             TextColor = Theme.Text
         };
@@ -252,8 +252,9 @@ public sealed class MainForm : Form
         _btnMin.Location = new Point(w - 138, 0);
 
         int toggleLeft = w - 138 - 16 - _overlayToggle.Width;
-        _overlayToggle.Location = new Point(toggleLeft, 18);
-        _overlayLabel.Location = new Point(toggleLeft - 10 - _overlayLabel.Width, 23);
+        var barHeight = _topBar.ClientSize.Height;
+        _overlayToggle.Location = new Point(toggleLeft, (barHeight - _overlayToggle.Height) / 2);
+        _overlayLabel.Location = new Point(toggleLeft - 10 - _overlayLabel.Width, (barHeight - _overlayLabel.PreferredHeight) / 2);
     }
 
     private void TopBar_Paint(object? sender, PaintEventArgs e)
@@ -635,7 +636,7 @@ public sealed class MainForm : Form
             g.Clear(Color.Transparent);
 
             using (var path = Theme.RoundedRect(new RectangleF(1f, 1f, 30f, 30f), 8f))
-            using (var bg = new SolidBrush(Color.FromArgb(20, 24, 33)))
+            using (var bg = new SolidBrush(Color.FromArgb(30, 30, 30)))
             {
                 g.FillPath(bg, path);
             }

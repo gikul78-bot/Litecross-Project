@@ -63,7 +63,7 @@ public sealed class DarkComboBox : Control
         g.SmoothingMode = SmoothingMode.AntiAlias;
 
         var rect = new RectangleF(0.5f, 0.5f, Width - 1f, Height - 1f);
-        using var path = Theme.RoundedRect(rect, 9f);
+        using var path = Theme.RoundedRect(rect, 6f);
         bool open = _popup != null;
         using (var bg = new SolidBrush(_hover || open ? Theme.SurfaceHover : Theme.Surface))
         {

@@ -47,7 +47,7 @@ public sealed class EditorPage : UserControl
             Dock = DockStyle.Fill,
             ColumnCount = 2,
             RowCount = 1,
-            Padding = new Padding(22, 16, 22, 16),
+            Padding = new Padding(24, 20, 24, 20),
             BackColor = Theme.Bg
         };
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -191,10 +191,10 @@ public sealed class EditorPage : UserControl
             Location = new Point(356 - 16 - 156, 162),
             Size = new Size(156, 32),
             Anchor = AnchorStyles.Top | AnchorStyles.Right,
-            FillColor = Color.FromArgb(43, 26, 30),
-            HoverColor = Color.FromArgb(60, 32, 37),
-            PressedColor = Color.FromArgb(76, 38, 44),
-            BorderColor = Color.FromArgb(95, 46, 52),
+            FillColor = Theme.Surface,
+            HoverColor = Theme.SurfaceHover,
+            PressedColor = Theme.SurfaceLight,
+            BorderColor = Theme.BorderLight,
             TextColor = Theme.Danger
         };
         _delBtn.Click += (_, _) => _owner.DeleteCurrentProfile();
@@ -252,7 +252,7 @@ public sealed class EditorPage : UserControl
         {
             Location = new Point(236, 114),
             Size = new Size(104, 28),
-            CornerRadius = 9,
+            CornerRadius = 6,
             BorderColor = Theme.BorderLight,
             Font = Theme.FontSmall
         };
@@ -276,7 +276,7 @@ public sealed class EditorPage : UserControl
         {
             Location = new Point(76, 170),
             Size = new Size(264, 28),
-            CornerRadius = 9,
+            CornerRadius = 6,
             BorderColor = Theme.BorderLight,
             Font = Theme.FontSmall,
             Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
@@ -287,7 +287,7 @@ public sealed class EditorPage : UserControl
         {
             Location = new Point(16, 224),
             Size = new Size(324, 28),
-            CornerRadius = 9,
+            CornerRadius = 6,
             BorderColor = Theme.BorderLight,
             Font = Theme.FontSmall,
             Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right

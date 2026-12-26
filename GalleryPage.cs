@@ -22,30 +22,52 @@ public sealed class GalleryPage : UserControl, IMessageFilter
             Dock = DockStyle.Fill,
             ColumnCount = 1,
             RowCount = 4,
-            Padding = new Padding(22, 16, 22, 14),
+            Padding = new Padding(24, 20, 24, 16),
             BackColor = Theme.Bg
         };
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 128));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 46));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 54));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 66));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 40));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
 
-        var hero = new HeroPanel();
-        var heroButton = new RoundedButton
+        // Спокойная шапка страницы вместо рекламного блока с градиентом и свечением.
+        var header = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Bg, Margin = Padding.Empty };
+        header.Controls.Add(new Label
         {
-            Text = "Открыть редактор  →",
-            Location = new Point(28, 86),
-            Size = new Size(188, 32),
-            CornerRadius = 10,
-            FillColor = Theme.Accent,
-            HoverColor = Theme.AccentHover,
-            PressedColor = Color.FromArgb(226, 118, 20),
-            TextColor = Color.FromArgb(24, 18, 10),
-            Font = Theme.FontMedium
+            Text = "Прицелы",
+            Font = Theme.FontTitle,
+            ForeColor = Theme.Text,
+            BackColor = Theme.Bg,
+            AutoSize = true,
+            Location = new Point(0, 0)
+        });
+        header.Controls.Add(new Label
+        {
+            Text = "Выбери раздел или настрой свой прицел в редакторе.",
+            Font = Theme.FontRegular,
+            ForeColor = Theme.TextMuted,
+            BackColor = Theme.Bg,
+            AutoSize = true,
+            Location = new Point(1, 36)
+        });
+        var editorButton = new RoundedButton
+        {
+            Text = "Открыть редактор",
+            Size = new Size(150, 32),
+            CornerRadius = 6,
+            FillColor = Theme.Surface,
+            HoverColor = Theme.SurfaceHover,
+            PressedColor = Theme.SurfaceLight,
+            BorderColor = Theme.BorderLight,
+            TextColor = Theme.Text,
+            Font = Theme.FontRegular
         };
-        heroButton.Click += (_, _) => _owner.ShowEditor();
-        hero.Controls.Add(heroButton);
+        editorButton.Click += (_, _) => _owner.ShowEditor();
+        editorButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        header.Controls.Add(editorButton);
+        header.Resize += (_, _) => editorButton.Location = new Point(Math.Max(0, header.ClientSize.Width - editorButton.Width), 4);
+        editorButton.Location = new Point(Math.Max(0, header.ClientSize.Width - editorButton.Width), 4);
 
         // Разделы с играми: «Все» + игры из GameCatalog. Количество прицелов обновляется при пересборке карточек.
         _chipsRow = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Bg, Margin = Padding.Empty };
@@ -66,20 +88,20 @@ public sealed class GalleryPage : UserControl, IMessageFilter
         _searchBox = new DarkTextBox
         {
             ShowSearchIcon = true,
-            Placeholder = "Поиск прицела в разделе…",
-            Location = new Point(0, 8),
-            Size = new Size(380, 38)
+            Placeholder = "Поиск по названию, стилю или автору",
+            Location = new Point(0, 6),
+            Size = new Size(380, 36)
         };
         _searchBox.TextChanged += (_, _) => RefreshCards(true);
         _searchBox.MouseWheel += ForwardWheel;
         _newButton = new RoundedButton
         {
-            Text = "＋  Новый прицел",
-            Size = new Size(168, 38),
-            CornerRadius = 10,
-            FillColor = Theme.SurfaceLight,
+            Text = "Новый прицел",
+            Size = new Size(148, 36),
+            CornerRadius = 6,
+            FillColor = Theme.Surface,
             HoverColor = Theme.SurfaceHover,
-            PressedColor = Theme.BorderLight,
+            PressedColor = Theme.SurfaceLight,
             BorderColor = Theme.BorderLight,
             TextColor = Theme.Text
         };
@@ -95,12 +117,12 @@ public sealed class GalleryPage : UserControl, IMessageFilter
             AutoScroll = true,
             WrapContents = true,
             FlowDirection = FlowDirection.LeftToRight,
-            Padding = new Padding(0, 6, 0, 0),
+            Padding = new Padding(0, 4, 0, 0),
             Margin = Padding.Empty
         };
         _cardsPanel.MouseWheel += ForwardWheel;
 
-        root.Controls.Add(hero, 0, 0);
+        root.Controls.Add(header, 0, 0);
         root.Controls.Add(_chipsRow, 0, 1);
         root.Controls.Add(_searchRow, 0, 2);
         root.Controls.Add(_cardsPanel, 0, 3);
@@ -113,7 +135,10 @@ public sealed class GalleryPage : UserControl, IMessageFilter
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
+        // Панель карточек создаёт свой хэндл позже страницы, поэтому тёмная полоса прокрутки
+        // включается и по её собственному событию HandleCreated.
         Native.TryEnableDarkScrollbars(_cardsPanel);
+        _cardsPanel.HandleCreated += (_, _) => Native.TryEnableDarkScrollbars(_cardsPanel);
         Application.AddMessageFilter(this);
     }
 
@@ -164,8 +189,8 @@ public sealed class GalleryPage : UserControl, IMessageFilter
 
     private void LayoutSearchRow()
     {
-        _newButton.Location = new Point(Math.Max(0, _searchRow.ClientSize.Width - _newButton.Width), 8);
-        _searchBox.Width = Math.Max(220, _searchRow.ClientSize.Width - _newButton.Width - 14);
+        _newButton.Location = new Point(Math.Max(0, _searchRow.ClientSize.Width - _newButton.Width), 6);
+        _searchBox.Width = Math.Max(220, _searchRow.ClientSize.Width - _newButton.Width - 12);
         _searchBox.Width = Math.Min(_searchBox.Width, 420);
     }
 
@@ -190,8 +215,8 @@ public sealed class GalleryPage : UserControl, IMessageFilter
                 : profiles.Count(p => string.Equals(GameCatalog.Of(p), game, StringComparison.Ordinal));
             chip.Selected = string.Equals(_activeGame, game, StringComparison.Ordinal);
             chip.Width = chip.PreferredWidth();
-            chip.Location = new Point(x, 5);
-            x += chip.Width + 8;
+            chip.Location = new Point(x, 2);
+            x += chip.Width + 6;
             chip.Invalidate();
         }
     }

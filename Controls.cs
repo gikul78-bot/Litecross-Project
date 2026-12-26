@@ -111,7 +111,7 @@ public sealed class RoundedButton : Control
     private bool _hover;
     private bool _down;
 
-    public int CornerRadius { get; set; } = 10;
+    public int CornerRadius { get; set; } = 6;
     public Color FillColor { get; set; } = Theme.SurfaceLight;
     public Color HoverColor { get; set; } = Theme.SurfaceHover;
     public Color PressedColor { get; set; } = Theme.BorderLight;
@@ -151,6 +151,12 @@ public sealed class RoundedButton : Control
         {
             using var pen = new Pen(BorderColor, BorderWidth);
             g.DrawPath(pen, path);
+        }
+
+        if (Focused)
+        {
+            using var focusPen = new Pen(Theme.Accent, 1.5f);
+            g.DrawPath(focusPen, path);
         }
 
         Color textColor = Enabled ? TextColor : Theme.TextDim;
@@ -244,7 +250,7 @@ public sealed class WindowButton : Control
             ControlStyles.StandardClick, true);
         BackColor = Theme.TopBarBg;
         Cursor = Cursors.Hand;
-        Size = new Size(46, 64);
+        Size = new Size(46, 56);
     }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -255,7 +261,7 @@ public sealed class WindowButton : Control
         if (_hover)
         {
             using var bg = new SolidBrush(Kind == WindowButtonKind.Close
-                ? Color.FromArgb(196, 43, 43)
+                ? Color.FromArgb(196, 43, 28)
                 : Theme.SurfaceLight);
             g.FillRectangle(bg, ClientRectangle);
         }
@@ -369,7 +375,7 @@ public sealed class ToggleSwitch : Control
         g.SmoothingMode = SmoothingMode.AntiAlias;
 
         var track = new RectangleF(0f, 3f, Width, Height - 6f);
-        Color off = Color.FromArgb(43, 50, 64);
+        Color off = Color.FromArgb(78, 78, 78);
         Color on = Theme.Accent;
         Color trackColor = Theme.Blend(off, on, _pos);
 
@@ -469,7 +475,7 @@ public sealed class CustomSlider : Control
         float right = Math.Max(left + 1f, Width - Pad);
         var trackRect = new RectangleF(left, cy - 2f, right - left, 4f);
         using (var path = Theme.RoundedRect(trackRect, 2f))
-        using (var bg = new SolidBrush(Color.FromArgb(45, 52, 67)))
+        using (var bg = new SolidBrush(Color.FromArgb(62, 62, 62)))
         {
             g.FillPath(bg, path);
         }
@@ -479,9 +485,7 @@ public sealed class CustomSlider : Control
         {
             var fillRect = new RectangleF(left, cy - 2f, tx - left, 4f);
             using var fillPath = Theme.RoundedRect(fillRect, 2f);
-            using var fill = new LinearGradientBrush(
-                new RectangleF(left - 1f, cy - 4f, Math.Max(2f, right - left + 2f), 8f),
-                Theme.Accent, Color.FromArgb(255, 170, 70), 0f);
+            using var fill = new SolidBrush(Theme.Accent);
             g.FillPath(fill, fillPath);
         }
 
