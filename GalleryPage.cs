@@ -1,0 +1,285 @@
+namespace LiteCross;
+
+public sealed class GalleryPage : UserControl, IMessageFilter
+{
+    private readonly MainForm _owner;
+    private readonly DarkTextBox _searchBox;
+    private readonly RoundedButton _newButton;
+    private readonly FlowLayoutPanel _cardsPanel;
+    private readonly Panel _chipsRow;
+    private readonly Panel _searchRow;
+    private readonly List<GameChip> _chips = new();
+    private readonly List<CrosshairCard> _cards = new();
+    private string? _activeGame; // null — раздел «Все»
+
+    public GalleryPage(MainForm owner)
+    {
+        _owner = owner;
+        BackColor = Theme.Bg;
+
+        var root = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 1,
+            RowCount = 4,
+            Padding = new Padding(22, 16, 22, 14),
+            BackColor = Theme.Bg
+        };
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 128));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 46));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 54));
+        root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+
+        var hero = new HeroPanel();
+        var heroButton = new RoundedButton
+        {
+            Text = "Открыть редактор  →",
+            Location = new Point(28, 86),
+            Size = new Size(188, 32),
+            CornerRadius = 10,
+            FillColor = Theme.Accent,
+            HoverColor = Theme.AccentHover,
+            PressedColor = Color.FromArgb(226, 118, 20),
+            TextColor = Color.FromArgb(24, 18, 10),
+            Font = Theme.FontMedium
+        };
+        heroButton.Click += (_, _) => _owner.ShowEditor();
+        hero.Controls.Add(heroButton);
+
+        // Разделы с играми: «Все» + игры из GameCatalog. Количество прицелов обновляется при пересборке карточек.
+        _chipsRow = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Bg, Margin = Padding.Empty };
+        var allChip = new GameChip { Title = "Все", ShowDot = false, DotColor = Theme.TextMuted };
+        allChip.Click += (_, _) => SelectGame(null);
+        _chips.Add(allChip);
+        _chipsRow.Controls.Add(allChip);
+        foreach (string game in GameCatalog.Games)
+        {
+            string captured = game;
+            var chip = new GameChip { Title = game, ShowDot = true, DotColor = GameCatalog.ColorOf(game) };
+            chip.Click += (_, _) => SelectGame(captured);
+            _chips.Add(chip);
+            _chipsRow.Controls.Add(chip);
+        }
+
+        _searchRow = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Bg, Margin = Padding.Empty };
+        _searchBox = new DarkTextBox
+        {
+            ShowSearchIcon = true,
+            Placeholder = "Поиск прицела в разделе…",
+            Location = new Point(0, 8),
+            Size = new Size(380, 38)
+        };
+        _searchBox.TextChanged += (_, _) => RefreshCards(true);
+        _searchBox.MouseWheel += ForwardWheel;
+        _newButton = new RoundedButton
+        {
+            Text = "＋  Новый прицел",
+            Size = new Size(168, 38),
+            CornerRadius = 10,
+            FillColor = Theme.SurfaceLight,
+            HoverColor = Theme.SurfaceHover,
+            PressedColor = Theme.BorderLight,
+            BorderColor = Theme.BorderLight,
+            TextColor = Theme.Text
+        };
+        _newButton.Click += (_, _) => _owner.AddNewProfile();
+        _searchRow.Controls.Add(_searchBox);
+        _searchRow.Controls.Add(_newButton);
+        _searchRow.Resize += (_, _) => LayoutSearchRow();
+
+        _cardsPanel = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            BackColor = Theme.Bg,
+            AutoScroll = true,
+            WrapContents = true,
+            FlowDirection = FlowDirection.LeftToRight,
+            Padding = new Padding(0, 6, 0, 0),
+            Margin = Padding.Empty
+        };
+        _cardsPanel.MouseWheel += ForwardWheel;
+
+        root.Controls.Add(hero, 0, 0);
+        root.Controls.Add(_chipsRow, 0, 1);
+        root.Controls.Add(_searchRow, 0, 2);
+        root.Controls.Add(_cardsPanel, 0, 3);
+        Controls.Add(root);
+
+        LayoutSearchRow();
+        UpdateChipCounts();
+    }
+
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        Native.TryEnableDarkScrollbars(_cardsPanel);
+        Application.AddMessageFilter(this);
+    }
+
+    protected override void OnHandleDestroyed(EventArgs e)
+    {
+        Application.RemoveMessageFilter(this);
+        base.OnHandleDestroyed(e);
+    }
+
+    public bool PreFilterMessage(ref Message m)
+    {
+        const int WM_MOUSEWHEEL = 0x020A;
+        if (m.Msg == WM_MOUSEWHEEL && Visible && _cardsPanel.IsHandleCreated)
+        {
+            int delta = (short)((long)m.WParam >> 16);
+            if (TryScrollGallery(delta)) return true;
+        }
+
+        return false;
+    }
+
+    protected override void OnMouseWheel(MouseEventArgs e)
+    {
+        if (TryScrollGallery(e.Delta)) return;
+        base.OnMouseWheel(e);
+    }
+
+    private void ForwardWheel(object? sender, MouseEventArgs e)
+    {
+        if (e is HandledMouseEventArgs h) h.Handled = true;
+        TryScrollGallery(e.Delta);
+    }
+
+    // Колесо мыши всегда прокручивает галерею, даже если фокус остался в строке поиска.
+    private bool TryScrollGallery(int delta)
+    {
+        if (!_cardsPanel.ClientRectangle.Contains(_cardsPanel.PointToClient(Cursor.Position))) return false;
+
+        int step = Math.Max(1, SystemInformation.MouseWheelScrollLines) * 32;
+        int lines = delta / 120;
+        if (lines == 0) lines = Math.Sign(delta);
+        int current = -_cardsPanel.AutoScrollPosition.Y;
+        int max = Math.Max(0, _cardsPanel.DisplayRectangle.Height - _cardsPanel.ClientSize.Height);
+        int target = Math.Clamp(current + lines * step, 0, max);
+        _cardsPanel.AutoScrollPosition = new Point(0, target);
+        return true;
+    }
+
+    private void LayoutSearchRow()
+    {
+        _newButton.Location = new Point(Math.Max(0, _searchRow.ClientSize.Width - _newButton.Width), 8);
+        _searchBox.Width = Math.Max(220, _searchRow.ClientSize.Width - _newButton.Width - 14);
+        _searchBox.Width = Math.Min(_searchBox.Width, 420);
+    }
+
+    private void SelectGame(string? game)
+    {
+        if (string.Equals(_activeGame, game, StringComparison.Ordinal)) return;
+        _activeGame = game;
+        _cardsPanel.AutoScrollPosition = new Point(0, 0);
+        BuildCards();
+    }
+
+    private void UpdateChipCounts()
+    {
+        var profiles = _owner.Settings.Profiles;
+        int x = 0;
+        for (int i = 0; i < _chips.Count; i++)
+        {
+            var chip = _chips[i];
+            string? game = i == 0 ? null : GameCatalog.Games[i - 1];
+            chip.Count = game == null
+                ? profiles.Count
+                : profiles.Count(p => string.Equals(GameCatalog.Of(p), game, StringComparison.Ordinal));
+            chip.Selected = string.Equals(_activeGame, game, StringComparison.Ordinal);
+            chip.Width = chip.PreferredWidth();
+            chip.Location = new Point(x, 5);
+            x += chip.Width + 8;
+            chip.Invalidate();
+        }
+    }
+
+    public void RefreshCards(bool rebuild)
+    {
+        if (!rebuild && _cards.Count > 0)
+        {
+            foreach (var card in _cards)
+            {
+                card.Selected = card.ProfileIndex == _owner.Settings.ActiveProfileIndex;
+                card.Invalidate();
+            }
+
+            return;
+        }
+
+        BuildCards();
+    }
+
+    private void BuildCards()
+    {
+        _cardsPanel.SuspendLayout();
+        var oldControls = _cardsPanel.Controls.Cast<Control>().ToList();
+        _cardsPanel.Controls.Clear();
+        foreach (var c in oldControls) c.Dispose();
+        _cards.Clear();
+
+        UpdateChipCounts();
+
+        string query = _searchBox.Text.Trim();
+        var profiles = _owner.Settings.Profiles;
+
+        for (int i = 0; i < profiles.Count; i++)
+        {
+            var profile = profiles[i];
+            string game = GameCatalog.Of(profile);
+            if (_activeGame != null && !string.Equals(game, _activeGame, StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            if (query.Length > 0 &&
+                profile.Name.IndexOf(query, StringComparison.OrdinalIgnoreCase) < 0 &&
+                profile.Style.DisplayName().IndexOf(query, StringComparison.OrdinalIgnoreCase) < 0 &&
+                game.IndexOf(query, StringComparison.OrdinalIgnoreCase) < 0 &&
+                !(profile.Author?.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0))
+            {
+                continue;
+            }
+
+            int index = i;
+            var card = new CrosshairCard
+            {
+                ProfileIndex = index,
+                Profile = profile,
+                Selected = index == _owner.Settings.ActiveProfileIndex
+            };
+            card.Click += (_, _) => _owner.SelectProfile(index);
+            card.Activated += (_, _) =>
+            {
+                _owner.SelectProfile(index);
+                _owner.ShowEditor();
+            };
+            _cards.Add(card);
+            _cardsPanel.Controls.Add(card);
+        }
+
+        if (_cards.Count == 0)
+        {
+            var empty = new Label
+            {
+                Text = "Ничего не найдено. Попробуй другой запрос, выбери другой раздел или создай новый прицел.",
+                Font = Theme.FontRegular,
+                ForeColor = Theme.TextMuted,
+                BackColor = Theme.Bg,
+                AutoSize = true,
+                Margin = new Padding(4, 12, 0, 0)
+            };
+            _cardsPanel.Controls.Add(empty);
+        }
+
+        _cardsPanel.ResumeLayout();
+    }
+
+    public void OnPageShown()
+    {
+        if (_cards.Count == 0) BuildCards();
+        else RefreshCards(false);
+    }
+}

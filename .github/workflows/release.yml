@@ -1,0 +1,101 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Read version from tag
+        id: version
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $version = $tag -replace '^[vV]', ''
+          if ($version -notmatch '^\d+\.\d+(\.\d+)?([\-+][0-9A-Za-z.\-]+)?$') {
+            throw "Tag '$tag' is not a valid version tag (expected something like v1.0.0)."
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          Write-Host "Building LiteCross $version from tag $tag"
+
+      - name: Build light .NET Framework 4.7.1 build
+        shell: pwsh
+        run: |
+          dotnet build netfx\LiteCross.NetFx.csproj -c Release --nologo "-p:Version=${{ steps.version.outputs.version }}"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item netfx\bin\Release\LiteCross.exe dist\
+          Copy-Item netfx\bin\Release\LiteCross.exe.config dist\
+
+      - name: Build self-contained .NET 8 build
+        shell: pwsh
+        run: |
+          dotnet publish -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true `
+            "-p:Version=${{ steps.version.outputs.version }}" `
+            -o dist-net8 --nologo
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Package release archives
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release | Out-Null
+
+          Compress-Archive -Path dist\LiteCross.exe, dist\LiteCross.exe.config, packaging\README.txt `
+            -DestinationPath release\LiteCross-portable.zip -Force
+          Compress-Archive -Path dist-net8\LiteCross.exe `
+            -DestinationPath release\LiteCross-net8-win-x64.zip -Force
+
+          $archives = @(
+            'release\LiteCross-portable.zip',
+            'release\LiteCross-net8-win-x64.zip'
+          )
+          $lines = foreach ($file in $archives) {
+            if (-not (Test-Path -LiteralPath $file)) { throw "Missing release asset: $file" }
+            $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $file).Hash.ToLowerInvariant()
+            "$hash  $(Split-Path -Leaf $file)"
+          }
+          $lines | Set-Content -Path release\SHA256SUMS.txt -Encoding ascii
+
+          Write-Host "Release assets:"
+          Get-Item release\LiteCross-portable.zip, release\LiteCross-net8-win-x64.zip, release\SHA256SUMS.txt | Select-Object Name, Length
+
+      - name: Create GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          gh release create $tag `
+            release\LiteCross-portable.zip `
+            release\LiteCross-net8-win-x64.zip `
+            release\SHA256SUMS.txt `
+            --title "LiteCross $tag" `
+            --generate-notes `
+            --verify-tag
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

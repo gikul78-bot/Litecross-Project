@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net471</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationIcon>..\app.ico</ApplicationIcon>
+    <ApplicationManifest>App.manifest</ApplicationManifest>
+    <RootNamespace>LiteCross</RootNamespace>
+    <AssemblyName>LiteCross</AssemblyName>
+    <Product>LiteCross</Product>
+    <AssemblyTitle>LiteCross</AssemblyTitle>
+    <Version>1.0.0</Version>
+    <Prefer32Bit>false</Prefer32Bit>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <DebugType>embedded</DebugType>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Только для сборки: эталонные сборки .NET Framework 4.7.1, чтобы netfx-проект собирался
+         на машинах и в CI без установленного targeting pack. В готовый exe не попадает. -->
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\*.cs" Exclude="..\obj\**;..\bin\**;..\netfx\**" Link="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\Images\*.png" LogicalName="LiteCross.Images.%(Filename)%(Extension)" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Web.Extensions" />
+  </ItemGroup>
+
+</Project>
