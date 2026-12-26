@@ -366,7 +366,19 @@ public sealed class MainForm : Form
         CrosshairProfile profile;
         if (CurrentProfile == null || CurrentProfile.Style is CrosshairStyle.Image or CrosshairStyle.Pixel)
         {
-            profile = new CrosshairProfile { Game = GameCatalog.Of(CurrentProfile) };
+            // Аккуратный стартовый прицел вместо зелёного креста из старых значений по умолчанию.
+            profile = new CrosshairProfile
+            {
+                Game = GameCatalog.Of(CurrentProfile),
+                Style = CrosshairStyle.Cross,
+                ColorHex = "#FFFFFF",
+                OutlineColorHex = "#000000",
+                Thickness = 2,
+                Length = 6,
+                Gap = 3,
+                DotSize = 0,
+                OutlineThickness = 1
+            };
         }
         else
         {

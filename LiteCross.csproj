@@ -14,13 +14,12 @@
     <ApplicationIcon>app.ico</ApplicationIcon>
     <Product>LiteCross</Product>
     <AssemblyTitle>LiteCross</AssemblyTitle>
-    <Version>1.0.0</Version>
+    <Version>1.2.0</Version>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <DebugType>embedded</DebugType>
   </PropertyGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="Images\*.png" />
     <Compile Remove="netfx\**" />
     <EmbeddedResource Remove="netfx\**" />
     <None Remove="netfx\**" />

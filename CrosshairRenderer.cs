@@ -17,7 +17,7 @@ public static class CrosshairRenderer
         public int[] Cells = Array.Empty<int>();
     }
 
-    // Геометрия стиля Blocks («Recoil Crosshair») в логических пикселях, как на скриншоте.
+    // Геометрия стиля Blocks в логических пикселях.
     private static readonly RectangleF[] BlockRects =
     {
         new(-5.5f, -67f, 19f, 34f),   // верхний вертикальный блок
@@ -281,7 +281,7 @@ public static class CrosshairRenderer
         if (len > 0f) FillCross(g, crossColor, cx, cy, t, len, gap, 0f, true, true, true, true);
     }
 
-    /// <summary>Мягко светящийся диск: плотное ядро и плавное затухание к краю (как у FORTNITE AIMBOT / Fortnite aim).</summary>
+    /// <summary>Мягко светящийся диск: плотное ядро и плавное затухание к краю.</summary>
     private static void DrawGlowDisc(Graphics g, float cx, float cy, float radius, Color color, float solidFraction, int alpha)
     {
         const int steps = 24;

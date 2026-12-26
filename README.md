@@ -23,13 +23,12 @@ The crosshair is drawn by the app itself in its own transparent, layered, click-
   - **Fortnite** — 12
   - **Rob Run** — 6
   - **Misc (Разное)** — 19
-  - **30 Rust reference presets** recreated as closely as possible from the provided reference screenshot: 21 use the **Pixel art** style (a pixel matrix stored inside the profile, rendered with crisp squares, 1:1 at 100%) and 9 are **Image** presets (embedded PNGs). The reference screenshot's bottom row had cropped captions, so those presets have descriptive Russian names; the duplicate "Kickz" card is named "Kickz 2" to keep names unique.
-  - 25 "trending"-style presets, 9 streamer-inspired profiles and 8 base profiles.
-- **Game sections, search and author badges** — filter chips with live counts (All / Rust / Fortnite / Rob Run / Misc), search within the active section by name, style, game or author, an "inspired by" label on cards and an author badge rendered on previews.
+  - Every preset is a calm, playable shape in the spirit of streamer crosshairs: small and medium static crosses, dots, crosses with a dot or core, rings, T-shapes and chevrons. They differ by form, size, thickness and colour — no meme images or random nicknames.
+- **Game sections and search** — filter chips with live counts (All / Rust / Fortnite / Rob Run / Misc), search within the active section by name, style, game or author.
 - **Editor** — 13 crosshair styles (including image and pixel art), game section, main color, extra color (dot / core / disc cross), outline color and thickness, thickness, length, gap, dot size, opacity, monitor selection and X/Y offset from the center. Everything applies instantly and is saved automatically. Changing the game section immediately moves the card to the right gallery section.
 - **Global hotkeys** — work while the app is minimized in the tray, including in-game: `F8` toggles the overlay, `F9` switches to the next profile. Both keys are rebindable to any `F1`–`F12` on the Hotkeys page.
 - **Tray integration** — closing the window minimizes LiteCross to the tray by default while the crosshair keeps working. Exit from the tray menu or from Settings → Exit application.
-- **Profiles management** — create, duplicate, rename and delete profiles. A new profile inherits the current game section but never copies image or pixel-art content, so the result can always be tuned with the sliders.
+- **Profiles management** — create, duplicate, rename and delete profiles. A new profile inherits the current game section and shape settings, but never copies image or pixel-art content — a neat white cross is used instead.
 - **Robust settings** — settings are saved atomically to JSON, a corrupt file is moved aside as a backup instead of being overwritten silently, and unexpected errors are written to a local log.
 
 ## System requirements
@@ -107,7 +106,7 @@ Notes:
 
 - There are **no runtime NuGet dependencies**. The netfx project references `Microsoft.NETFramework.ReferenceAssemblies` (build-only, `PrivateAssets="all"`) so it compiles on machines and CI runners without the .NET Framework 4.7.1 targeting pack.
 - The assembly version can be overridden at build time with `-p:Version=1.2.3`; the version shown in the UI is read from the assembly metadata.
-- The .NET 8 project compiles the shared `*.cs` files and embeds `Images\*.png`; the netfx project links the same files from the repository root.
+- The .NET 8 project compiles the shared `*.cs` files; the netfx project links the same files from the repository root.
 
 ## Continuous integration and releases
 
@@ -143,7 +142,6 @@ If the workflow fails to create a release, enable **Settings → Actions → Gen
 | `Diagnostics.cs` | Assembly version info and local error logging |
 | `Controls.cs`, `Controls2.cs`, `DarkComboBox.cs`, `Theme.cs` | Custom dark UI controls and theme |
 | `Native.cs`, `Compat.cs`, `CompatAttributes.cs` | Win32 interop and .NET Framework compatibility shims |
-| `Images\*.png` | Embedded image presets |
 | `packaging\README.txt` | Short usage guide bundled into the portable zip |
 | `build.bat` | Local build of both editions and the portable archive |
 | `.github\workflows\release.yml` | Tag-triggered release pipeline |
@@ -167,12 +165,11 @@ If the workflow fails to create a release, enable **Settings → Actions → Gen
 - The executables are not code-signed, so SmartScreen may warn on first launch.
 - Global hotkeys can be blocked by other software that already owns the same key.
 
-## Disclaimer and third-party assets
+## Disclaimer
 
-LiteCross is an independent project and is **not affiliated with, endorsed by, or sponsored by** Crosshair X, Facepunch Studios (Rust), Epic Games (Fortnite), Roblox Corporation, Rob Run, or any streamer mentioned in preset names. Game titles and streamer names are used only to describe the presets.
+LiteCross is an independent project and is **not affiliated with, endorsed by, or sponsored by** Crosshair X, Facepunch Studios (Rust), Epic Games (Fortnite), Roblox Corporation or the Rob Run game. Game titles are used only to describe the gallery sections.
 
-- Some streamer profiles are **inspired by** publicly available crosshair descriptions (for example, Steam Workshop pages). The author's exact configuration is not public; numeric parameters are approximations, not official settings.
-- Some embedded image presets (and the 30 Rust reference presets) were recreated from the user's reference screenshots. The MIT license covers the source code; third-party names, trademarks and imagery remain the property of their respective owners. **Make sure you have the right to redistribute these assets before publishing a release that includes them**; the original reference screenshots are not part of the repository.
+- The built-in presets are original combinations of shape, size and colour; the numeric parameters were tuned for comfortable play and are not official settings of any game or author.
 
 ## License
 
