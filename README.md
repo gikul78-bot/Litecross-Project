@@ -8,21 +8,12 @@ The crosshair is drawn by the app itself in its own transparent, layered, click-
 
 > ⚠️ **Fair play notice.** No third-party overlay can guarantee that a game will not ban you. Use it responsibly and follow the rules of the games you play.
 
-## Screenshots & demo
+## Screenshots
 
-> 🖼️ **Media placeholders.** Screenshots and a demo GIF are not committed yet. Before publishing a release, add these files and uncomment the Markdown links below:
->
-> - `docs/screenshots/gallery.png` — profile gallery with game sections
-> - `docs/screenshots/editor.png` — crosshair editor
-> - `docs/screenshots/overlay-in-game.png` — crosshair visible over a running game
-> - `docs/demo.gif` — short demo: switching profiles, toggling the overlay, editing settings
-
-<!--
-![Profile gallery with game sections](docs/screenshots/gallery.png)
-![Crosshair editor](docs/screenshots/editor.png)
-![Crosshair overlay in game](docs/screenshots/overlay-in-game.png)
-![LiteCross demo](docs/demo.gif)
--->
+| Profile gallery | Hotkeys |
+|:---:|:---:|
+| ![Profile gallery with game sections](docs/screenshots/gallery.png) | ![Hotkeys page](docs/screenshots/hotkeys.png) |
+| Main window: 72 presets, game sections, search and profile switcher | Global hotkeys, key bindings, how it works and safety notes |
 
 ## Features
 
@@ -156,7 +147,7 @@ If the workflow fails to create a release, enable **Settings → Actions → Gen
 | `packaging\README.txt` | Short usage guide bundled into the portable zip |
 | `build.bat` | Local build of both editions and the portable archive |
 | `.github\workflows\release.yml` | Tag-triggered release pipeline |
-| `docs\screenshots\` | Placeholder folder for README media |
+| `docs\screenshots\` | README screenshots (`gallery.png`, `hotkeys.png`) |
 | `README.ru.md` | Russian documentation |
 
 ## Security and privacy
