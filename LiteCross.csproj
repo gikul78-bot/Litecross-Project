@@ -20,6 +20,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Images\*.png" />
     <Compile Remove="netfx\**" />
     <EmbeddedResource Remove="netfx\**" />
     <None Remove="netfx\**" />

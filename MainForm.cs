@@ -362,11 +362,10 @@ public sealed class MainForm : Form
     public void AddNewProfile()
     {
         // Новый прицел продолжает игровой раздел текущего, но не копирует картинку или пиксель-арт:
-        // их нельзя донастроить ползунками, поэтому для стилей Image/Pixel берём чистый крест.
+        // их нельзя донастроить ползунками, поэтому для стилей Image/Pixel берём аккуратный белый крест.
         CrosshairProfile profile;
         if (CurrentProfile == null || CurrentProfile.Style is CrosshairStyle.Image or CrosshairStyle.Pixel)
         {
-            // Аккуратный стартовый прицел вместо зелёного креста из старых значений по умолчанию.
             profile = new CrosshairProfile
             {
                 Game = GameCatalog.Of(CurrentProfile),

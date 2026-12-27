@@ -214,6 +214,9 @@ public sealed class GalleryPage : UserControl, IMessageFilter
                 ? profiles.Count
                 : profiles.Count(p => string.Equals(GameCatalog.Of(p), game, StringComparison.Ordinal));
             chip.Selected = string.Equals(_activeGame, game, StringComparison.Ordinal);
+            // Разделы без прицелов не показываем, чтобы не было пустых чипов (например, после удаления всего набора игры).
+            chip.Visible = i == 0 || chip.Count > 0 || chip.Selected;
+            if (!chip.Visible) continue;
             chip.Width = chip.PreferredWidth();
             chip.Location = new Point(x, 2);
             x += chip.Width + 6;
