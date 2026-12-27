@@ -18,7 +18,7 @@ public sealed class HotkeysPage : UserControl
 
         var title = new Label
         {
-            Text = "Горячие клавиши",
+            Text = Loc.T("Горячие клавиши", "Hotkeys"),
             Font = Theme.FontTitle,
             ForeColor = Theme.Text,
             BackColor = Theme.Bg,
@@ -27,7 +27,8 @@ public sealed class HotkeysPage : UserControl
         };
         var subtitle = new Label
         {
-            Text = "Клавиши работают глобально, в том числе когда окно свёрнуто в трей.",
+            Text = Loc.T("Клавиши работают глобально, в том числе когда окно свёрнуто в трей.",
+                         "The keys work globally, even when the window is minimized to the tray."),
             Font = Theme.FontRegular,
             ForeColor = Theme.TextMuted,
             BackColor = Theme.Bg,
@@ -40,7 +41,7 @@ public sealed class HotkeysPage : UserControl
         int y = 92;
 
         // 1. Управление
-        var s1 = new SectionPanel("Управление с клавиатуры", 164)
+        var s1 = new SectionPanel(Loc.T("Управление с клавиатуры", "Keyboard controls"), 164)
         {
             Location = new Point(0, y),
             Width = 800
@@ -60,7 +61,7 @@ public sealed class HotkeysPage : UserControl
 
         _status = new Label
         {
-            Text = "Хоткеи регистрируются…",
+            Text = Loc.T("Хоткеи регистрируются…", "Registering hotkeys…"),
             Font = Theme.FontSmall,
             ForeColor = Theme.TextMuted,
             BackColor = Theme.Surface,
@@ -72,25 +73,29 @@ public sealed class HotkeysPage : UserControl
             UseMnemonic = false
         };
 
-        s1.Controls.Add(MakeLabel("Показать / скрыть прицел", Theme.FontRegular, Theme.Text, 16, 42, 300, 24));
+        s1.Controls.Add(MakeLabel(Loc.T("Показать / скрыть прицел", "Show / hide crosshair"), Theme.FontRegular, Theme.Text, 16, 42, 300, 24));
         s1.Controls.Add(_toggleCombo);
-        s1.Controls.Add(MakeLabel("Следующий прицел", Theme.FontRegular, Theme.Text, 16, 86, 300, 24));
+        s1.Controls.Add(MakeLabel(Loc.T("Следующий прицел", "Next crosshair"), Theme.FontRegular, Theme.Text, 16, 86, 300, 24));
         s1.Controls.Add(_nextCombo);
         s1.Controls.Add(_status);
         AddSection(s1, ref y);
 
         // 2. Как это работает
-        var s2 = new SectionPanel("Как это работает", 148)
+        var s2 = new SectionPanel(Loc.T("Как это работает", "How it works"), 148)
         {
             Location = new Point(0, y),
             Width = 800
         };
         string[] tips =
         {
-            "• Глобальные клавиши срабатывают, даже когда игра в фокусе или окно свёрнуто в трей.",
-            "• Прицел рисуется в отдельном прозрачном окне поверх всех окон и не забирает фокус.",
-            "• Если прицел не виден в игре — переключи игру в режим «окно без рамки» (borderless).",
-            "• «Следующий прицел» переключает профили по кругу — удобно для разных ситуаций."
+            Loc.T("• Глобальные клавиши срабатывают, даже когда игра в фокусе или окно свёрнуто в трей.",
+                  "• Global hotkeys work even when the game is focused or the window is minimized to the tray."),
+            Loc.T("• Прицел рисуется в отдельном прозрачном окне поверх всех окон и не забирает фокус.",
+                  "• The crosshair is drawn in a separate transparent window on top of all windows and never takes focus."),
+            Loc.T("• Если прицел не виден в игре — переключи игру в режим «окно без рамки» (borderless).",
+                  "• If the crosshair is not visible in a game, switch the game to borderless windowed mode."),
+            Loc.T("• «Следующий прицел» переключает профили по кругу — удобно для разных ситуаций.",
+                  "• “Next crosshair” cycles through profiles in a loop — handy for different situations.")
         };
         for (int i = 0; i < tips.Length; i++)
         {
@@ -102,18 +107,23 @@ public sealed class HotkeysPage : UserControl
         AddSection(s2, ref y);
 
         // 3. Безопасность
-        var s3 = new SectionPanel("Безопасность и античит", 222)
+        var s3 = new SectionPanel(Loc.T("Безопасность и античит", "Safety & anti-cheat"), 222)
         {
             Location = new Point(0, y),
             Width = 800
         };
         string[] safety =
         {
-            "Приложение работает как внешний оверлей и не вмешивается в игру:",
-            "• не внедряется в процессы игры и не читает память;",
-            "• не использует хуки, драйверы и обход античита;",
-            "• не изменяет файлы игры;",
-            "• окно прицела прозрачно для кликов и не перехватывает ввод."
+            Loc.T("Приложение работает как внешний оверлей и не вмешивается в игру:",
+                  "The app works as an external overlay and never interferes with the game:"),
+            Loc.T("• не внедряется в процессы игры и не читает память;",
+                  "• does not inject into game processes or read memory;"),
+            Loc.T("• не использует хуки, драйверы и обход античита;",
+                  "• does not use hooks, drivers or anti-cheat bypasses;"),
+            Loc.T("• не изменяет файлы игры;",
+                  "• does not modify game files;"),
+            Loc.T("• окно прицела прозрачно для кликов и не перехватывает ввод.",
+                  "• the crosshair window is click-through and never captures input.")
         };
         for (int i = 0; i < safety.Length; i++)
         {
@@ -124,7 +134,9 @@ public sealed class HotkeysPage : UserControl
         }
 
         var warn = MakeLabel(
-            "Ни одно стороннее приложение не может гарантировать отсутствие бана — соблюдай правила игры и используй осознанно.",
+            Loc.T(
+                "Ни одно стороннее приложение не может гарантировать отсутствие бана — соблюдай правила игры и используй осознанно.",
+                "No third-party app can guarantee that a ban will not happen — follow the game rules and use it responsibly."),
             Theme.FontSmall, Theme.TextDim, 16, 178, 768, 34);
         warn.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         s3.Controls.Add(warn);

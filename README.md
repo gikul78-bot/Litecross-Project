@@ -24,7 +24,8 @@ The crosshair is drawn by the app itself in its own transparent, layered, click-
   - **Misc (Разное)** — 16
   - **30 Rust reference presets** recreated as closely as possible from the provided reference screenshot: 21 use the **Pixel art** style (a pixel matrix stored inside the profile, rendered with crisp squares, 1:1 at 100%) and 9 are **Image** presets (embedded PNGs). The reference screenshot's bottom row had cropped captions, so those presets have descriptive Russian names; the duplicate "Kickz" card is named "Kickz 2" to keep names unique.
   - 21 "trending"-style presets, 3 streamer-inspired profiles and 6 base profiles.
-- **Game sections, search and author badges** — filter chips with live counts (All / Rust / Fortnite / Misc; empty sections are hidden), search within the active section by name, style, game or author, an "inspired by" label on cards and an author badge rendered on previews.
+- **Russian and English interface** — switch the language in **Settings → Interface language**; it applies instantly with no restart and is stored in `settings.json` (`Language`: `ru` / `en`). Every screen, dialog, tray item, hint, style name and section name is translated, and built-in presets with descriptive Russian names are shown in English in the English UI (the profile data itself is not renamed).
+- **Game sections, search and author badges** — filter chips with live counts (All / Rust / Fortnite / Other; empty sections are hidden), search within the active section by name, style, game or author, an "inspired by" label on cards and an author badge rendered on previews.
 - **System cursors in one click** — a separate **Cursors** section (marked with a “New” badge in the sidebar until first opened) with three cursor packs from the provided archives: **OutLier Lightsout v2**, **OutLier** and **Modest Dark**. Each card previews every cursor in the pack (17 icons). Clicking a card applies the whole pack to Windows at once (all 17 cursor roles, including animated busy/working cursors); the choice stays until you pick another pack or press **Reset cursor** (returns the standard Windows Aero cursors). Cursor files are unpacked from an embedded archive to `%LOCALAPPDATA%\LiteCross\cursors`.
 - **Editor** — 13 crosshair styles (including image and pixel art), game section, main color, extra color (dot / core / disc cross), outline color and thickness, thickness, length, gap, dot size, opacity, monitor selection and X/Y offset from the center. Everything applies instantly and is saved automatically. Changing the game section immediately moves the card to the right gallery section.
 - **Global hotkeys** — work while the app is minimized in the tray, including in-game: `F8` toggles the overlay, `F9` switches to the next profile. Both keys are rebindable to any `F1`–`F12` on the Hotkeys page.
@@ -141,6 +142,7 @@ If the workflow fails to create a release, enable **Settings → Actions → Gen
 | `Models.cs`, `RustPresets.cs` | Profile model, game catalog, built-in presets |
 | `Cursors.cs` | Cursor schemes catalog, extraction and applying system cursors |
 | `SettingsStore.cs` | JSON load/save, migrations, corrupt-file quarantine, atomic write |
+| `Loc.cs` | UI localization (Russian/English) and English names for built-in presets |
 | `Diagnostics.cs` | Assembly version info and local error logging |
 | `Controls.cs`, `Controls2.cs`, `DarkComboBox.cs`, `Theme.cs` | Custom dark UI controls and theme |
 | `Native.cs`, `Compat.cs`, `CompatAttributes.cs` | Win32 interop and .NET Framework compatibility shims |

@@ -69,7 +69,7 @@ public sealed class EditorPage : UserControl
         var header = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Bg };
         header.Controls.Add(new Label
         {
-            Text = "Редактор прицела",
+            Text = Loc.T("Редактор прицела", "Crosshair editor"),
             Font = Theme.FontTitle,
             ForeColor = Theme.Text,
             BackColor = Theme.Bg,
@@ -78,7 +78,8 @@ public sealed class EditorPage : UserControl
         });
         var subtitle = new Label
         {
-            Text = "Изменения сразу видны на экране и сохраняются автоматически.",
+            Text = Loc.T("Изменения сразу видны на экране и сохраняются автоматически.",
+                         "Changes appear on screen instantly and are saved automatically."),
             Font = Theme.FontRegular,
             ForeColor = Theme.TextMuted,
             BackColor = Theme.Bg,
@@ -150,13 +151,13 @@ public sealed class EditorPage : UserControl
 
     private void BuildProfileSection()
     {
-        var s = new SectionPanel("Профиль", 208);
+        var s = new SectionPanel(Loc.T("Профиль", "Profile"), 208);
 
         _nameBox = new DarkTextBox
         {
             Location = new Point(16, 58),
             Size = new Size(324, 36),
-            Placeholder = "Название прицела",
+            Placeholder = Loc.T("Название прицела", "Crosshair name"),
             Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
         };
         _nameBox.TextChanged += NameBox_TextChanged;
@@ -169,12 +170,12 @@ public sealed class EditorPage : UserControl
             Size = new Size(324, 28),
             Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
         };
-        foreach (string game in GameCatalog.Games) _gameCombo.Items.Add(game);
+        foreach (string game in GameCatalog.Games) _gameCombo.Items.Add(GameCatalog.DisplayName(game));
         _gameCombo.SelectedIndexChanged += GameCombo_Changed;
 
         _dupBtn = new RoundedButton
         {
-            Text = "Дублировать",
+            Text = Loc.T("Дублировать", "Duplicate"),
             Location = new Point(16, 162),
             Size = new Size(156, 32),
             FillColor = Theme.SurfaceLight,
@@ -187,7 +188,7 @@ public sealed class EditorPage : UserControl
 
         _delBtn = new RoundedButton
         {
-            Text = "Удалить",
+            Text = Loc.T("Удалить", "Delete"),
             Location = new Point(356 - 16 - 156, 162),
             Size = new Size(156, 32),
             Anchor = AnchorStyles.Top | AnchorStyles.Right,
@@ -199,9 +200,9 @@ public sealed class EditorPage : UserControl
         };
         _delBtn.Click += (_, _) => _owner.DeleteCurrentProfile();
 
-        s.Controls.Add(MakeLabel("Название", Theme.FontSmall, Theme.TextMuted, 16, 38, 200, 18));
+        s.Controls.Add(MakeLabel(Loc.T("Название", "Name"), Theme.FontSmall, Theme.TextMuted, 16, 38, 200, 18));
         s.Controls.Add(_nameBox);
-        s.Controls.Add(MakeLabel("Игра (раздел галереи)", Theme.FontSmall, Theme.TextMuted, 16, 100, 220, 18));
+        s.Controls.Add(MakeLabel(Loc.T("Игра (раздел галереи)", "Game (gallery section)"), Theme.FontSmall, Theme.TextMuted, 16, 100, 260, 18));
         s.Controls.Add(_gameCombo);
         s.Controls.Add(_dupBtn);
         s.Controls.Add(_delBtn);
@@ -224,7 +225,7 @@ public sealed class EditorPage : UserControl
 
     private void BuildStyleSection()
     {
-        var s = new SectionPanel("Форма и цвет", 300);
+        var s = new SectionPanel(Loc.T("Форма и цвет", "Shape & color"), 318);
 
         _styleCombo = new DarkComboBox
         {
@@ -294,18 +295,22 @@ public sealed class EditorPage : UserControl
         };
         _dotColorBtn.Click += (_, _) => PickDotColor();
 
-        var hint = MakeLabel("Доп. цвет — точка, ядро креста или крест на диске. Обводка помогает видеть прицел на любом фоне.", Theme.FontSmall, Theme.TextDim, 16, 258, 324, 32);
+        var hint = MakeLabel(
+            Loc.T(
+                "Доп. цвет — точка, ядро креста или крест на диске. Обводка помогает видеть прицел на любом фоне.",
+                "Extra color is used for the dot, the cross core or the disc cross. The outline keeps the crosshair visible on any background."),
+            Theme.FontSmall, Theme.TextDim, 16, 258, 324, 50);
         hint.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
 
-        s.Controls.Add(MakeLabel("Форма", Theme.FontSmall, Theme.TextMuted, 16, 38, 100, 18));
+        s.Controls.Add(MakeLabel(Loc.T("Форма", "Shape"), Theme.FontSmall, Theme.TextMuted, 16, 38, 100, 18));
         s.Controls.Add(_styleCombo);
-        s.Controls.Add(MakeLabel("Цвет прицела", Theme.FontSmall, Theme.TextMuted, 16, 96, 160, 18));
+        s.Controls.Add(MakeLabel(Loc.T("Цвет прицела", "Crosshair color"), Theme.FontSmall, Theme.TextMuted, 16, 96, 160, 18));
         s.Controls.Add(_mainColorBtn);
-        s.Controls.Add(MakeLabel("Обводка", Theme.FontSmall, Theme.TextMuted, 16, 152, 120, 18));
+        s.Controls.Add(MakeLabel(Loc.T("Обводка", "Outline"), Theme.FontSmall, Theme.TextMuted, 16, 152, 120, 18));
         s.Controls.Add(_blackSwatch);
         s.Controls.Add(_whiteSwatch);
         s.Controls.Add(_outlineColorBtn);
-        s.Controls.Add(MakeLabel("Доп. цвет (точка / ядро)", Theme.FontSmall, Theme.TextMuted, 16, 206, 220, 18));
+        s.Controls.Add(MakeLabel(Loc.T("Доп. цвет (точка / ядро)", "Extra color (dot / core)"), Theme.FontSmall, Theme.TextMuted, 16, 206, 240, 18));
         s.Controls.Add(_dotColorBtn);
         s.Controls.Add(hint);
         AddSection(s);
@@ -313,19 +318,19 @@ public sealed class EditorPage : UserControl
 
     private void BuildGeometrySection()
     {
-        var s = new SectionPanel("Геометрия", 262);
+        var s = new SectionPanel(Loc.T("Геометрия", "Geometry"), 262);
         int y = 36;
-        AddSliderRow(s, "thickness", "Толщина", 1, 12, y);
+        AddSliderRow(s, "thickness", Loc.T("Толщина", "Thickness"), 1, 12, y);
         y += 36;
-        AddSliderRow(s, "length", "Длина", 0, 40, y);
+        AddSliderRow(s, "length", Loc.T("Длина", "Length"), 0, 40, y);
         y += 36;
-        AddSliderRow(s, "gap", "Зазор", 0, 30, y);
+        AddSliderRow(s, "gap", Loc.T("Зазор", "Gap"), 0, 30, y);
         y += 36;
-        AddSliderRow(s, "dot", "Точка", 0, 40, y);
+        AddSliderRow(s, "dot", Loc.T("Точка", "Dot"), 0, 40, y);
         y += 36;
-        AddSliderRow(s, "outline", "Обводка", 0, 6, y);
+        AddSliderRow(s, "outline", Loc.T("Обводка", "Outline"), 0, 6, y);
         y += 36;
-        AddSliderRow(s, "opacity", "Прозрачность", 10, 100, y);
+        AddSliderRow(s, "opacity", Loc.T("Прозрачность", "Opacity"), 10, 100, y);
         AddSection(s);
     }
 
@@ -360,7 +365,7 @@ public sealed class EditorPage : UserControl
 
     private void BuildPositionSection()
     {
-        var s = new SectionPanel("Положение на экране", 184);
+        var s = new SectionPanel(Loc.T("Положение на экране", "Position on screen"), 202);
 
         _monitorCombo = new DarkComboBox
         {
@@ -397,15 +402,18 @@ public sealed class EditorPage : UserControl
         };
         _offsetY.ValueChanged += Offset_Changed;
 
-        var hint = MakeLabel("0 — центр экрана. Смещение в пикселях с учётом масштаба Windows.", Theme.FontSmall, Theme.TextDim, 16, 150, 324, 20);
+        var hint = MakeLabel(
+            Loc.T("0 — центр экрана. Смещение в пикселях с учётом масштаба Windows.",
+                  "0 is the screen center. Offset is in pixels, scaled by the Windows display scale."),
+            Theme.FontSmall, Theme.TextDim, 16, 150, 324, 36);
         hint.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
 
-        var yLbl = MakeLabel("Смещение Y", Theme.FontSmall, Theme.TextMuted, 190, 96, 150, 18);
+        var yLbl = MakeLabel(Loc.T("Смещение Y", "Offset Y"), Theme.FontSmall, Theme.TextMuted, 190, 96, 150, 18);
         yLbl.Anchor = AnchorStyles.Top | AnchorStyles.Right;
 
-        s.Controls.Add(MakeLabel("Экран", Theme.FontSmall, Theme.TextMuted, 16, 38, 100, 18));
+        s.Controls.Add(MakeLabel(Loc.T("Экран", "Monitor"), Theme.FontSmall, Theme.TextMuted, 16, 38, 100, 18));
         s.Controls.Add(_monitorCombo);
-        s.Controls.Add(MakeLabel("Смещение X", Theme.FontSmall, Theme.TextMuted, 16, 96, 150, 18));
+        s.Controls.Add(MakeLabel(Loc.T("Смещение X", "Offset X"), Theme.FontSmall, Theme.TextMuted, 16, 96, 150, 18));
         s.Controls.Add(yLbl);
         s.Controls.Add(_offsetX);
         s.Controls.Add(_offsetY);
@@ -439,7 +447,7 @@ public sealed class EditorPage : UserControl
         if (_binding) return;
         var p = _owner.CurrentProfile;
         if (p == null) return;
-        p.Name = string.IsNullOrWhiteSpace(_nameBox.Text) ? "Без названия" : _nameBox.Text.Trim();
+        p.Name = string.IsNullOrWhiteSpace(_nameBox.Text) ? Loc.T("Без названия", "Untitled") : _nameBox.Text.Trim();
         _owner.NotifyProfileModified();
     }
 
@@ -449,7 +457,7 @@ public sealed class EditorPage : UserControl
         var p = _owner.CurrentProfile;
         if (p == null) return;
         _binding = true;
-        _nameBox.Text = p.Name;
+        _nameBox.Text = Loc.ProfileName(p.Name);
         _binding = false;
     }
 
@@ -568,7 +576,7 @@ public sealed class EditorPage : UserControl
         _dotColorBtn.HoverColor = Theme.Blend(dotColor, Color.White, 0.12f);
         _dotColorBtn.PressedColor = Theme.Blend(dotColor, Color.Black, 0.15f);
         _dotColorBtn.TextColor = Theme.ContrastText(dotColor);
-        _dotColorBtn.Text = autoDot ? "как основной цвет" : dotHex;
+        _dotColorBtn.Text = autoDot ? Loc.T("как основной цвет", "same as main color") : dotHex;
         _dotColorBtn.Invalidate();
 
         for (int i = 0; i < _colorSwatches.Count; i++)
@@ -608,7 +616,7 @@ public sealed class EditorPage : UserControl
 
         _binding = true;
 
-        _nameBox.Text = p.Name;
+        _nameBox.Text = Loc.ProfileName(p.Name);
         _gameCombo.SelectedIndex = Math.Max(0, Array.IndexOf(GameCatalog.Games, GameCatalog.Of(p)));
         _styleCombo.SelectedIndex = Math.Max(0, Array.IndexOf(CrosshairStyleInfo.All, p.Style));
 
@@ -627,7 +635,7 @@ public sealed class EditorPage : UserControl
         for (int i = 0; i < _screens.Count; i++)
         {
             var screen = _screens[i];
-            string name = screen.Primary ? "Основной" : $"Экран {i + 1}";
+            string name = screen.Primary ? Loc.T("Основной", "Primary") : Loc.T($"Экран {i + 1}", $"Display {i + 1}");
             _monitorCombo.Items.Add($"{name} · {screen.Bounds.Width}×{screen.Bounds.Height}");
         }
 

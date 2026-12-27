@@ -35,7 +35,7 @@ public sealed class GalleryPage : UserControl, IMessageFilter
         var header = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Bg, Margin = Padding.Empty };
         header.Controls.Add(new Label
         {
-            Text = "Прицелы",
+            Text = Loc.T("Прицелы", "Crosshairs"),
             Font = Theme.FontTitle,
             ForeColor = Theme.Text,
             BackColor = Theme.Bg,
@@ -44,7 +44,8 @@ public sealed class GalleryPage : UserControl, IMessageFilter
         });
         header.Controls.Add(new Label
         {
-            Text = "Выбери раздел или настрой свой прицел в редакторе.",
+            Text = Loc.T("Выбери раздел или настрой свой прицел в редакторе.",
+                         "Pick a section or build your own crosshair in the editor."),
             Font = Theme.FontRegular,
             ForeColor = Theme.TextMuted,
             BackColor = Theme.Bg,
@@ -53,7 +54,7 @@ public sealed class GalleryPage : UserControl, IMessageFilter
         });
         var editorButton = new RoundedButton
         {
-            Text = "Открыть редактор",
+            Text = Loc.T("Открыть редактор", "Open editor"),
             Size = new Size(150, 32),
             CornerRadius = 6,
             FillColor = Theme.Surface,
@@ -71,14 +72,14 @@ public sealed class GalleryPage : UserControl, IMessageFilter
 
         // Разделы с играми: «Все» + игры из GameCatalog. Количество прицелов обновляется при пересборке карточек.
         _chipsRow = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Bg, Margin = Padding.Empty };
-        var allChip = new GameChip { Title = "Все", ShowDot = false, DotColor = Theme.TextMuted };
+        var allChip = new GameChip { Title = Loc.T("Все", "All"), ShowDot = false, DotColor = Theme.TextMuted };
         allChip.Click += (_, _) => SelectGame(null);
         _chips.Add(allChip);
         _chipsRow.Controls.Add(allChip);
         foreach (string game in GameCatalog.Games)
         {
             string captured = game;
-            var chip = new GameChip { Title = game, ShowDot = true, DotColor = GameCatalog.ColorOf(game) };
+            var chip = new GameChip { Title = GameCatalog.DisplayName(game), ShowDot = true, DotColor = GameCatalog.ColorOf(game) };
             chip.Click += (_, _) => SelectGame(captured);
             _chips.Add(chip);
             _chipsRow.Controls.Add(chip);
@@ -88,7 +89,7 @@ public sealed class GalleryPage : UserControl, IMessageFilter
         _searchBox = new DarkTextBox
         {
             ShowSearchIcon = true,
-            Placeholder = "Поиск по названию, стилю или автору",
+            Placeholder = Loc.T("Поиск по названию, стилю или автору", "Search by name, style or author"),
             Location = new Point(0, 6),
             Size = new Size(380, 36)
         };
@@ -96,7 +97,7 @@ public sealed class GalleryPage : UserControl, IMessageFilter
         _searchBox.MouseWheel += ForwardWheel;
         _newButton = new RoundedButton
         {
-            Text = "Новый прицел",
+            Text = Loc.T("Новый прицел", "New crosshair"),
             Size = new Size(148, 36),
             CornerRadius = 6,
             FillColor = Theme.Surface,
@@ -262,13 +263,21 @@ public sealed class GalleryPage : UserControl, IMessageFilter
                 continue;
             }
 
-            if (query.Length > 0 &&
-                profile.Name.IndexOf(query, StringComparison.OrdinalIgnoreCase) < 0 &&
-                profile.Style.DisplayName().IndexOf(query, StringComparison.OrdinalIgnoreCase) < 0 &&
-                game.IndexOf(query, StringComparison.OrdinalIgnoreCase) < 0 &&
-                !(profile.Author?.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0))
+            if (query.Length > 0)
             {
-                continue;
+                string displayName = Loc.ProfileName(profile.Name);
+                string styleName = profile.Style.DisplayName();
+                string gameDisplay = GameCatalog.DisplayName(game);
+                // Ищем по сохранённому и отображаемому названию, стилю, разделу (в обоих языках) и автору.
+                bool matches =
+                    profile.Name.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    displayName.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    styleName.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    game.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    gameDisplay.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    profile.Style.DisplayNameIn(!Loc.IsEnglish).IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    (profile.Author?.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0);
+                if (!matches) continue;
             }
 
             int index = i;
@@ -292,7 +301,9 @@ public sealed class GalleryPage : UserControl, IMessageFilter
         {
             var empty = new Label
             {
-                Text = "Ничего не найдено. Попробуй другой запрос, выбери другой раздел или создай новый прицел.",
+                Text = Loc.T(
+                    "Ничего не найдено. Попробуй другой запрос, выбери другой раздел или создай новый прицел.",
+                    "Nothing found. Try another query, pick another section or create a new crosshair."),
                 Font = Theme.FontRegular,
                 ForeColor = Theme.TextMuted,
                 BackColor = Theme.Bg,

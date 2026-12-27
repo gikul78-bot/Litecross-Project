@@ -43,22 +43,25 @@ public static class CrosshairStyleInfo
         CrosshairStyle.Pixel
     };
 
-    public static string DisplayName(this CrosshairStyle style) => style switch
+    public static string DisplayName(this CrosshairStyle style) => DisplayNameIn(style, Loc.IsEnglish);
+
+    /// <summary>Название стиля на выбранном языке: нужно и для поиска по обоим языкам.</summary>
+    public static string DisplayNameIn(this CrosshairStyle style, bool english) => style switch
     {
-        CrosshairStyle.Cross => "Крест",
-        CrosshairStyle.Dot => "Точка",
-        CrosshairStyle.Circle => "Круг",
-        CrosshairStyle.TShape => "T-образный",
-        CrosshairStyle.X => "X-образный",
-        CrosshairStyle.CrossCore => "Крест с ядром",
-        CrosshairStyle.DashedRing => "Пунктирное кольцо",
-        CrosshairStyle.Chevron => "Шеврон",
-        CrosshairStyle.DiscCross => "Свечение с крестом",
-        CrosshairStyle.DashCross => "Крест из блоков",
-        CrosshairStyle.Blocks => "Блоки",
-        CrosshairStyle.Image => "Картинка",
-        CrosshairStyle.Pixel => "Пиксель-арт",
-        _ => "Крест"
+        CrosshairStyle.Cross => english ? "Cross" : "Крест",
+        CrosshairStyle.Dot => english ? "Dot" : "Точка",
+        CrosshairStyle.Circle => english ? "Circle" : "Круг",
+        CrosshairStyle.TShape => english ? "T-shape" : "T-образный",
+        CrosshairStyle.X => english ? "X shape" : "X-образный",
+        CrosshairStyle.CrossCore => english ? "Cross with core" : "Крест с ядром",
+        CrosshairStyle.DashedRing => english ? "Dashed ring" : "Пунктирное кольцо",
+        CrosshairStyle.Chevron => english ? "Chevron" : "Шеврон",
+        CrosshairStyle.DiscCross => english ? "Glow with cross" : "Свечение с крестом",
+        CrosshairStyle.DashCross => english ? "Block cross" : "Крест из блоков",
+        CrosshairStyle.Blocks => english ? "Blocks" : "Блоки",
+        CrosshairStyle.Image => english ? "Image" : "Картинка",
+        CrosshairStyle.Pixel => english ? "Pixel art" : "Пиксель-арт",
+        _ => english ? "Cross" : "Крест"
     };
 }
 
@@ -86,6 +89,13 @@ public static class GameCatalog
     }
 
     public static string Of(CrosshairProfile? profile) => Canonical(profile?.Game);
+
+    /// <summary>Название раздела для интерфейса: «Разное» в английском интерфейсе — «Other».</summary>
+    public static string DisplayName(string? game)
+    {
+        string canonical = Canonical(game);
+        return canonical == General ? Loc.T(General, "Other") : canonical;
+    }
 
     /// <summary>Цветовой акцент раздела (точка в чипе галереи).</summary>
     public static Color ColorOf(string? game) => Canonical(game) switch
@@ -115,7 +125,7 @@ public static class HotkeyUtil
 
 public sealed class CrosshairProfile
 {
-    public string Name { get; set; } = "Новый прицел";
+    public string Name { get; set; } = Loc.T("Новый прицел", "New crosshair");
 
     /// <summary>Ник стримера/автора, чей прицел взят за основу. Показывается в левом верхнем углу превью.</summary>
     public string? Author { get; set; }
@@ -153,7 +163,7 @@ public sealed class CrosshairProfile
 
     public void Normalize()
     {
-        if (string.IsNullOrWhiteSpace(Name)) Name = "Прицел";
+        if (string.IsNullOrWhiteSpace(Name)) Name = Loc.T("Прицел", "Crosshair");
         Author = string.IsNullOrWhiteSpace(Author) ? null : Author!.Trim();
         Game = GameCatalog.Canonical(Game);
         ColorHex = Theme.NormalizeHex(ColorHex, "#3DFF8B");
@@ -179,6 +189,10 @@ public sealed partial class AppSettings
     public string ToggleHotkey { get; set; } = "F8";
     public string NextProfileHotkey { get; set; } = "F9";
     public bool CloseToTray { get; set; } = true;
+
+    /// <summary>Язык интерфейса: ru (по умолчанию) или en.</summary>
+    public string Language { get; set; } = Loc.Russian;
+
     public List<CrosshairProfile> Profiles { get; set; } = new();
 
     /// <summary>
@@ -370,6 +384,7 @@ public sealed partial class AppSettings
 
     public void Normalize()
     {
+        Language = Loc.Normalize(Language);
         if (Profiles == null) Profiles = new List<CrosshairProfile>();
         Profiles.RemoveAll(p => p is null);
         if (!string.IsNullOrEmpty(SelectedCursor) && CursorCatalog.Find(SelectedCursor) == null) SelectedCursor = null;

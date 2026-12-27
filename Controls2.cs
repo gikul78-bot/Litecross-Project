@@ -297,7 +297,7 @@ public sealed class CrosshairCard : Control
         }
 
         var nameRect = new Rectangle(14, Height - 44, Width - 28, 22);
-        TextRenderer.DrawText(g, Profile.Name, Theme.FontMedium, nameRect, Theme.Text,
+        TextRenderer.DrawText(g, Loc.ProfileName(Profile.Name), Theme.FontMedium, nameRect, Theme.Text,
             TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
 
         using (var dot = new SolidBrush(Theme.ParseColor(Profile.ColorHex, Theme.Green)))
@@ -306,8 +306,8 @@ public sealed class CrosshairCard : Control
         }
 
         var styleRect = new Rectangle(29, Height - 25, Width - 39, 18);
-        string subtitle = $"{GameCatalog.Of(Profile)} · {Profile.Style.DisplayName()}";
-        if (!string.IsNullOrEmpty(Profile.Author)) subtitle += " · по мотивам";
+        string subtitle = $"{GameCatalog.DisplayName(Profile.Game)} · {Profile.Style.DisplayName()}";
+        if (!string.IsNullOrEmpty(Profile.Author)) subtitle += Loc.T(" · по мотивам", " · inspired by");
         TextRenderer.DrawText(g, subtitle, Theme.FontSmall, styleRect, Theme.TextMuted,
             TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
     }
@@ -406,7 +406,7 @@ public sealed class CursorCard : Control
         int subtitleWidth = Width - 28;
         if (_selected)
         {
-            const string badge = "Активен";
+            string badge = Loc.T("Активен", "Active");
             const TextFormatFlags measureFlags = TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine;
             int textW = TextRenderer.MeasureText(g, badge, Theme.FontTiny, new Size(200, 40), measureFlags).Width;
             int pillW = textW + 14;

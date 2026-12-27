@@ -12,6 +12,10 @@ internal static class Program
         ApplicationConfiguration.Initialize();
 #endif
 
+        // Язык интерфейса берём из сохранённых настроек, чтобы даже окна запуска и ошибок
+        // были на выбранном языке (настройки ещё не загружены, но язык из файла уже виден).
+        Loc.SetLanguage(SettingsStore.PeekLanguage());
+
         // Глобальные обработчики: любой необработанный сбой попадает в журнал и показывается пользователю.
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
         Application.ThreadException += (_, e) => HandleUiException(e.Exception);
@@ -24,7 +28,9 @@ internal static class Program
             if (!createdNew)
             {
                 MessageBox.Show(
-                    "LiteCross уже запущен.\nИщи иконку прицела в трее (возле часов).",
+                    Loc.T(
+                        "LiteCross уже запущен.\nИщи иконку прицела в трее (возле часов).",
+                        "LiteCross is already running.\nLook for the crosshair icon in the system tray (near the clock)."),
                     "LiteCross",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
@@ -39,9 +45,9 @@ internal static class Program
             try
             {
                 MessageBox.Show(
-                    "Не удалось запустить LiteCross.\n\n" + ex.Message +
-                    "\n\nПодробности записаны в журнал:\n" + Diagnostics.LogPath,
-                    "LiteCross — ошибка запуска",
+                    Loc.T("Не удалось запустить LiteCross.\n\n", "Could not start LiteCross.\n\n") + ex.Message +
+                    Loc.T("\n\nПодробности записаны в журнал:\n", "\n\nDetails were written to the log:\n") + Diagnostics.LogPath,
+                    Loc.T("LiteCross — ошибка запуска", "LiteCross — startup error"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
@@ -58,9 +64,9 @@ internal static class Program
         try
         {
             MessageBox.Show(
-                "Произошла непредвиденная ошибка:\n\n" + ex.Message +
-                "\n\nПодробности записаны в журнал:\n" + Diagnostics.LogPath,
-                "LiteCross — ошибка",
+                Loc.T("Произошла непредвиденная ошибка:\n\n", "An unexpected error occurred:\n\n") + ex.Message +
+                Loc.T("\n\nПодробности записаны в журнал:\n", "\n\nDetails were written to the log:\n") + Diagnostics.LogPath,
+                Loc.T("LiteCross — ошибка", "LiteCross — error"),
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error);
         }

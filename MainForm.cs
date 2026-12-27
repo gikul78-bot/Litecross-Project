@@ -32,6 +32,7 @@ public sealed class MainForm : Form
     private SidebarPanel _sidebar = null!;
     private NavButton _navGallery = null!, _navEditor = null!, _navHotkeys = null!, _navCursors = null!, _navSettings = null!;
     private Label _versionLabel = null!;
+    private Panel? _root;
     private Panel _topBar = null!, _pageHost = null!;
     private DarkComboBox _profileCombo = null!;
     private RoundedButton _addButton = null!;
@@ -47,7 +48,9 @@ public sealed class MainForm : Form
 
     private NotifyIcon? _trayIcon;
     private ContextMenuStrip? _trayMenu;
+    private ToolStripMenuItem? _trayOpenItem;
     private ToolStripMenuItem? _trayToggleItem;
+    private ToolStripMenuItem? _trayExitItem;
     private Icon? _trayAppIcon;
     private bool _trayBalloonShown;
 
@@ -63,6 +66,7 @@ public sealed class MainForm : Form
     {
         var loadResult = SettingsStore.Load();
         Settings = loadResult.Settings;
+        Loc.SetLanguage(Settings.Language);
         _startupWarning = loadResult.Warning;
         InitializeWindow();
         BuildUi();
@@ -123,20 +127,21 @@ public sealed class MainForm : Form
             Margin = Padding.Empty,
             Padding = Padding.Empty
         };
+        _root = root;
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 212));
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
         // Левая панель
         _sidebar = new SidebarPanel { Dock = DockStyle.Fill };
-        _navGallery = MakeNav("Прицелы", IconKind.Crosshair, 86);
-        _navEditor = MakeNav("Редактор", IconKind.Editor, 130);
-        _navHotkeys = MakeNav("Горячие клавиши", IconKind.Keyboard, 174);
-        _navCursors = MakeNav("Курсоры", IconKind.Cursor, 218);
-        _navCursors.Badge = Settings.CursorsBadgeSeen ? null : "Новое";
+        _navGallery = MakeNav(Loc.T("Прицелы", "Crosshairs"), IconKind.Crosshair, 86);
+        _navEditor = MakeNav(Loc.T("Редактор", "Editor"), IconKind.Editor, 130);
+        _navHotkeys = MakeNav(Loc.T("Горячие клавиши", "Hotkeys"), IconKind.Keyboard, 174);
+        _navCursors = MakeNav(Loc.T("Курсоры", "Cursors"), IconKind.Cursor, 218);
+        _navCursors.Badge = Settings.CursorsBadgeSeen ? null : Loc.T("Новое", "New");
         _navSettings = new NavButton
         {
-            Text = "Настройки",
+            Text = Loc.T("Настройки", "Settings"),
             Icon = IconKind.Settings,
             Location = new Point(12, 0),
             Size = new Size(188, 42)
@@ -202,7 +207,7 @@ public sealed class MainForm : Form
             Font = Theme.FontSmall,
             ForeColor = Theme.TextMuted,
             BackColor = Theme.TopBarBg,
-            Text = "Прицел включён"
+            Text = Loc.T("Прицел включён", "Crosshair on")
         };
         _overlayLabel.MouseDown += DragWindow;
         _overlayLabel.DoubleClick += (_, _) => ToggleMaximize();
@@ -243,7 +248,7 @@ public sealed class MainForm : Form
 
         LayoutSidebar();
         LayoutTopBar();
-        ShowPage(PageId.Gallery);
+        ShowPage(_currentPage);
     }
 
     private void LayoutSidebar()
@@ -275,7 +280,7 @@ public sealed class MainForm : Form
     {
         _updatingUi = true;
         _profileCombo.Items.Clear();
-        foreach (var p in Settings.Profiles) _profileCombo.Items.Add(p.Name);
+        foreach (var p in Settings.Profiles) _profileCombo.Items.Add(Loc.ProfileName(p.Name));
         _profileCombo.SelectedIndex = Math.Clamp(Settings.ActiveProfileIndex, 0, Settings.Profiles.Count - 1);
         _overlayToggle.Checked = Settings.OverlayEnabled;
         _updatingUi = false;
@@ -284,7 +289,9 @@ public sealed class MainForm : Form
 
     private void UpdateOverlayLabel()
     {
-        _overlayLabel.Text = Settings.OverlayEnabled ? "Прицел включён" : "Прицел выключен";
+        _overlayLabel.Text = Settings.OverlayEnabled
+            ? Loc.T("Прицел включён", "Crosshair on")
+            : Loc.T("Прицел выключен", "Crosshair off");
         _overlayLabel.ForeColor = Settings.OverlayEnabled ? Theme.TextMuted : Theme.TextDim;
         LayoutTopBar();
         UpdateTrayText();
@@ -353,9 +360,10 @@ public sealed class MainForm : Form
 
         _updatingUi = true;
         int idx = Settings.ActiveProfileIndex;
-        if (idx >= 0 && idx < _profileCombo.Items.Count && !Equals(_profileCombo.Items[idx], p.Name))
+        string displayName = Loc.ProfileName(p.Name);
+        if (idx >= 0 && idx < _profileCombo.Items.Count && !Equals(_profileCombo.Items[idx], displayName))
         {
-            _profileCombo.Items[idx] = p.Name;
+            _profileCombo.Items[idx] = displayName;
         }
 
         _updatingUi = false;
@@ -393,7 +401,7 @@ public sealed class MainForm : Form
         }
 
         profile.Author = null;
-        profile.Name = MakeUniqueName("Новый прицел");
+        profile.Name = MakeUniqueName(Loc.T("Новый прицел", "New crosshair"));
         Settings.Profiles.Add(profile);
         Settings.ActiveProfileIndex = Settings.Profiles.Count - 1;
         AfterStructureChange();
@@ -406,7 +414,7 @@ public sealed class MainForm : Form
         if (p == null) return;
         var copy = p.Clone();
         copy.Author = null;
-        copy.Name = MakeUniqueName(p.Name + " копия");
+        copy.Name = MakeUniqueName(p.Name + Loc.T(" копия", " copy"));
         int insertAt = Math.Clamp(Settings.ActiveProfileIndex + 1, 0, Settings.Profiles.Count);
         Settings.Profiles.Insert(insertAt, copy);
         Settings.ActiveProfileIndex = insertAt;
@@ -421,8 +429,8 @@ public sealed class MainForm : Form
 
         var result = MessageBox.Show(
             this,
-            $"Удалить прицел «{p.Name}»?",
-            "Удаление прицела",
+            Loc.T($"Удалить прицел «{p.Name}»?", $"Delete crosshair “{p.Name}”?"),
+            Loc.T("Удаление прицела", "Delete crosshair"),
             MessageBoxButtons.YesNo,
             MessageBoxIcon.Question);
         if (result != DialogResult.Yes) return;
@@ -436,7 +444,7 @@ public sealed class MainForm : Form
     private string MakeUniqueName(string baseName)
     {
         string name = baseName.Trim();
-        if (name.Length == 0) name = "Прицел";
+        if (name.Length == 0) name = Loc.T("Прицел", "Crosshair");
         if (!Settings.Profiles.Any(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase))) return name;
 
         int n = 2;
@@ -448,7 +456,7 @@ public sealed class MainForm : Form
     {
         _updatingUi = true;
         _profileCombo.Items.Clear();
-        foreach (var p in Settings.Profiles) _profileCombo.Items.Add(p.Name);
+        foreach (var p in Settings.Profiles) _profileCombo.Items.Add(Loc.ProfileName(p.Name));
         _profileCombo.SelectedIndex = Math.Clamp(Settings.ActiveProfileIndex, 0, Settings.Profiles.Count - 1);
         _updatingUi = false;
 
@@ -514,8 +522,8 @@ public sealed class MainForm : Form
         {
             MessageBox.Show(
                 this,
-                "Не удалось применить курсоры.\n\n" + error,
-                "LiteCross — курсоры",
+                Loc.T("Не удалось применить курсоры.\n\n", "Could not apply cursors.\n\n") + error,
+                Loc.T("LiteCross — курсоры", "LiteCross — cursors"),
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Warning);
             return;
@@ -535,19 +543,29 @@ public sealed class MainForm : Form
         var errors = new List<string>();
 
         _hotkeyToggleRegistered = TryRegisterHotkey(HotkeyToggleId, toggleName);
-        if (!_hotkeyToggleRegistered) errors.Add($"клавиша {toggleName} уже занята другой программой");
+        if (!_hotkeyToggleRegistered)
+        {
+            errors.Add(Loc.T($"клавиша {toggleName} уже занята другой программой",
+                             $"key {toggleName} is already in use by another program"));
+        }
 
         _hotkeyNextRegistered = TryRegisterHotkey(HotkeyNextId, nextName);
-        if (!_hotkeyNextRegistered) errors.Add($"клавиша {nextName} уже занята другой программой");
+        if (!_hotkeyNextRegistered)
+        {
+            errors.Add(Loc.T($"клавиша {nextName} уже занята другой программой",
+                             $"key {nextName} is already in use by another program"));
+        }
 
         SaveSettingsDebounced();
 
         if (errors.Count > 0)
         {
-            return (false, "Не удалось назначить: " + string.Join("; ", errors) + ".");
+            return (false, Loc.T("Не удалось назначить: ", "Could not assign: ") + string.Join("; ", errors) + ".");
         }
 
-        return (true, $"Активно: {toggleName} — показать/скрыть прицел, {nextName} — следующий прицел.");
+        return (true, Loc.T(
+            $"Активно: {toggleName} — показать/скрыть прицел, {nextName} — следующий прицел.",
+            $"Active: {toggleName} — show/hide crosshair, {nextName} — next crosshair."));
     }
 
     private bool TryRegisterHotkey(int id, string name)
@@ -603,9 +621,10 @@ public sealed class MainForm : Form
             _saveErrorShown = true;
             MessageBox.Show(
                 this,
-                "Не удалось сохранить настройки.\n\n" + result.Error +
-                "\n\nИзменения останутся в силе до закрытия приложения.",
-                "LiteCross — сохранение настроек",
+                Loc.T("Не удалось сохранить настройки.\n\n", "Could not save settings.\n\n") + result.Error +
+                Loc.T("\n\nИзменения останутся в силе до закрытия приложения.",
+                      "\n\nThe changes will remain in effect until the app is closed."),
+                Loc.T("LiteCross — сохранение настроек", "LiteCross — saving settings"),
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Warning);
         }
@@ -623,7 +642,7 @@ public sealed class MainForm : Form
         _updatingUi = true;
         _overlayToggle.Checked = Settings.OverlayEnabled;
         _profileCombo.Items.Clear();
-        foreach (var p in Settings.Profiles) _profileCombo.Items.Add(p.Name);
+        foreach (var p in Settings.Profiles) _profileCombo.Items.Add(Loc.ProfileName(p.Name));
         _profileCombo.SelectedIndex = 0;
         _updatingUi = false;
 
@@ -632,12 +651,44 @@ public sealed class MainForm : Form
         _galleryPage.RefreshCards(true);
         _editorPage.BindProfile();
         CursorManager.Apply(null, out _);
-        _navCursors.Badge = Settings.CursorsBadgeSeen ? null : "Новое";
+        _navCursors.Badge = Settings.CursorsBadgeSeen ? null : Loc.T("Новое", "New");
         _cursorsPage.RefreshSelection();
         _settingsPage.RefreshFromSettings();
         _hotkeysPage.RefreshFromSettings();
         UpdateOverlayLabel();
         SaveSettingsDebounced();
+    }
+
+    /// <summary>Переключает язык интерфейса (ru/en) и сразу перестраивает окно — без перезапуска.</summary>
+    public void SetLanguage(string language)
+    {
+        string normalized = Loc.Normalize(language);
+        if (string.Equals(normalized, Loc.Language, StringComparison.OrdinalIgnoreCase)) return;
+
+        Settings.Language = normalized;
+        Loc.SetLanguage(normalized);
+        SaveSettingsDebounced();
+        RebuildUi();
+    }
+
+    private void RebuildUi()
+    {
+        SuspendLayout();
+        try
+        {
+            _root?.Dispose();
+            _root = null;
+            Controls.Clear();
+
+            BuildUi();
+            ApplySettingsToUi();
+            _overlay.SetProfile(CurrentProfile);
+            RegisterHotkeysOnStartup();
+        }
+        finally
+        {
+            ResumeLayout(true);
+        }
     }
 
     // ---------- Трей ----------
@@ -654,19 +705,19 @@ public sealed class MainForm : Form
             Padding = new Padding(4)
         };
 
-        var openItem = new ToolStripMenuItem("Открыть настройки");
-        openItem.Click += (_, _) => RestoreFromTray();
+        _trayOpenItem = new ToolStripMenuItem(Loc.T("Открыть настройки", "Open settings"));
+        _trayOpenItem.Click += (_, _) => RestoreFromTray();
 
-        _trayToggleItem = new ToolStripMenuItem("Скрыть прицел");
+        _trayToggleItem = new ToolStripMenuItem(Loc.T("Скрыть прицел", "Hide crosshair"));
         _trayToggleItem.Click += (_, _) => ToggleOverlay();
 
-        var exitItem = new ToolStripMenuItem("Выход");
-        exitItem.Click += (_, _) => ExitApplication();
+        _trayExitItem = new ToolStripMenuItem(Loc.T("Выход", "Exit"));
+        _trayExitItem.Click += (_, _) => ExitApplication();
 
-        _trayMenu.Items.Add(openItem);
+        _trayMenu.Items.Add(_trayOpenItem);
         _trayMenu.Items.Add(_trayToggleItem);
         _trayMenu.Items.Add(new ToolStripSeparator());
-        _trayMenu.Items.Add(exitItem);
+        _trayMenu.Items.Add(_trayExitItem);
         _trayMenu.Opening += (_, _) => UpdateTrayText();
 
         _trayAppIcon = CreateTrayIcon();
@@ -724,13 +775,19 @@ public sealed class MainForm : Form
     {
         if (_trayIcon != null)
         {
-            string text = Settings.OverlayEnabled ? "LiteCross — прицел включён" : "LiteCross — прицел выключен";
+            string text = Settings.OverlayEnabled
+                ? Loc.T("LiteCross — прицел включён", "LiteCross — crosshair on")
+                : Loc.T("LiteCross — прицел выключен", "LiteCross — crosshair off");
             _trayIcon.Text = text.Length > 63 ? text.Substring(0, 63) : text;
         }
 
+        if (_trayOpenItem != null) _trayOpenItem.Text = Loc.T("Открыть настройки", "Open settings");
+        if (_trayExitItem != null) _trayExitItem.Text = Loc.T("Выход", "Exit");
         if (_trayToggleItem != null)
         {
-            _trayToggleItem.Text = Settings.OverlayEnabled ? "Скрыть прицел" : "Показать прицел";
+            _trayToggleItem.Text = Settings.OverlayEnabled
+                ? Loc.T("Скрыть прицел", "Hide crosshair")
+                : Loc.T("Показать прицел", "Show crosshair");
         }
     }
 
@@ -791,7 +848,7 @@ public sealed class MainForm : Form
             MessageBox.Show(
                 this,
                 warning,
-                "LiteCross — настройки",
+                Loc.T("LiteCross — настройки", "LiteCross — settings"),
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Warning);
         }
@@ -866,7 +923,9 @@ public sealed class MainForm : Form
                 _trayIcon.ShowBalloonTip(
                     2500,
                     "LiteCross",
-                    "Приложение свёрнуто в трей. Прицел продолжает работать. Кликни по иконке в трее, чтобы открыть настройки.",
+                    Loc.T(
+                        "Приложение свёрнуто в трей. Прицел продолжает работать. Кликни по иконке в трее, чтобы открыть настройки.",
+                        "The app is minimized to the tray. The crosshair keeps working. Click the tray icon to open settings."),
                     ToolTipIcon.None);
             }
 

@@ -26,7 +26,7 @@ public sealed class CursorsPage : UserControl
         var header = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Bg, Margin = Padding.Empty };
         header.Controls.Add(new Label
         {
-            Text = "Курсоры",
+            Text = Loc.T("Курсоры", "Cursors"),
             Font = Theme.FontTitle,
             ForeColor = Theme.Text,
             BackColor = Theme.Bg,
@@ -35,7 +35,9 @@ public sealed class CursorsPage : UserControl
         });
         header.Controls.Add(new Label
         {
-            Text = "Системный курсор Windows в один клик: выбери пак — он применится сразу и останется до нажатия «Сбросить курсор».",
+            Text = Loc.T(
+                "Системный курсор Windows в один клик: выбери пак — он применится сразу и останется до нажатия «Сбросить курсор».",
+                "Windows system cursors in one click: pick a pack — it applies immediately and stays until you press “Reset cursor”."),
             Font = Theme.FontRegular,
             ForeColor = Theme.TextMuted,
             BackColor = Theme.Bg,
@@ -46,7 +48,7 @@ public sealed class CursorsPage : UserControl
         // Кнопка ручного сброса: возвращает стандартные курсоры Windows (Aero).
         var resetButton = new RoundedButton
         {
-            Text = "Сбросить курсор",
+            Text = Loc.T("Сбросить курсор", "Reset cursor"),
             Size = new Size(150, 32),
             CornerRadius = 6,
             FillColor = Theme.Surface,
@@ -101,12 +103,13 @@ public sealed class CursorsPage : UserControl
         foreach (var scheme in CursorCatalog.Schemes)
         {
             var captured = scheme;
+            int count = CursorCatalog.FilesOf(scheme).Length;
             var card = new CursorCard
             {
                 Scheme = scheme,
                 PreviewPaths = CursorCatalog.FilesOf(scheme).Select(CursorManager.PathOf).ToArray(),
                 Title = scheme.Title,
-                Subtitle = scheme.Subtitle
+                Subtitle = Loc.T(scheme.Subtitle, $"{count} cursors")
             };
             card.Click += (_, _) => _owner.SelectCursorScheme(captured);
             _cards.Add(card);

@@ -241,7 +241,8 @@ public static class CursorManager
                             ?? Registry.CurrentUser.CreateSubKey(CursorsRegistryPath);
             if (key == null)
             {
-                error = "Не удалось открыть раздел реестра курсоров Windows.";
+                error = Loc.T("Не удалось открыть раздел реестра курсоров Windows.",
+                              "Could not open the Windows cursor registry key.");
                 return false;
             }
 
@@ -275,7 +276,8 @@ public static class CursorManager
 
             if (!Native.SystemParametersInfo(Native.SPI_SETCURSORS, 0, IntPtr.Zero, Native.SPIF_SENDCHANGE))
             {
-                error = "Windows не применил новую схему курсоров.";
+                error = Loc.T("Windows не применил новую схему курсоров.",
+                              "Windows did not apply the new cursor scheme.");
                 return false;
             }
 
