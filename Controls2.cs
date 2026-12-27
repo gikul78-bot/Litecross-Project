@@ -333,6 +333,115 @@ public sealed class CrosshairCard : Control
     }
 }
 
+/// <summary>Карточка схемы курсоров в разделе «Курсоры»: превью указателя, название и подпись.</summary>
+public sealed class CursorCard : Control
+{
+    private bool _hover;
+    private bool _selected;
+
+    public CursorScheme? Scheme { get; set; }
+    public string PreviewPath { get; set; } = string.Empty;
+    public string Title { get; set; } = string.Empty;
+    public string Subtitle { get; set; } = string.Empty;
+
+    public bool Selected
+    {
+        get => _selected;
+        set
+        {
+            if (_selected == value) return;
+            _selected = value;
+            Invalidate();
+        }
+    }
+
+    public CursorCard()
+    {
+        SetStyle(
+            ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
+            ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw |
+            ControlStyles.SupportsTransparentBackColor | ControlStyles.StandardClick |
+            ControlStyles.StandardDoubleClick, true);
+        BackColor = Theme.Bg;
+        Size = new Size(212, 164);
+        Margin = new Padding(0, 0, 12, 12);
+        Cursor = Cursors.Hand;
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        var g = e.Graphics;
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+
+        var card = new RectangleF(0.5f, 0.5f, Width - 1f, Height - 1f);
+        using (var cardPath = Theme.RoundedRect(card, 8f))
+        {
+            using (var bg = new SolidBrush(_hover ? Theme.SurfaceHover : Theme.Surface)) g.FillPath(bg, cardPath);
+            using var border = new Pen(_selected ? Theme.Accent : (_hover ? Theme.BorderLight : Theme.Border), _selected ? 1.6f : 1f);
+            g.DrawPath(border, cardPath);
+        }
+
+        var preview = new RectangleF(10f, 10f, Width - 20f, Height - 62f);
+        using (var previewPath = Theme.RoundedRect(preview, 6f))
+        {
+            var oldClip = g.Clip;
+            g.SetClip(previewPath, CombineMode.Intersect);
+            using (var pbg = new SolidBrush(Theme.PreviewBg)) g.FillRectangle(pbg, preview);
+
+            CursorPreview.Draw(g, PreviewPath, preview);
+
+            if (_selected)
+            {
+                const string badge = "Активен";
+                const TextFormatFlags measureFlags = TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine;
+                int textW = TextRenderer.MeasureText(g, badge, Theme.FontTiny, new Size(200, 40), measureFlags).Width;
+                int pillW = textW + 14;
+                var pill = new RectangleF(preview.Right - pillW - 8f, preview.Y + 8f, pillW, 18f);
+                using (var pillPath = Theme.RoundedRect(pill, 9f))
+                using (var pillBg = new SolidBrush(Theme.Accent))
+                {
+                    g.FillPath(pillBg, pillPath);
+                }
+
+                TextRenderer.DrawText(g, badge, Theme.FontTiny,
+                    new Rectangle((int)pill.X, (int)pill.Y, pillW, 18),
+                    Color.FromArgb(18, 18, 18),
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+            }
+
+            g.Clip = oldClip;
+        }
+
+        using (var previewPath = Theme.RoundedRect(preview, 6f))
+        using (var previewBorder = new Pen(Theme.Border, 1f))
+        {
+            g.DrawPath(previewBorder, previewPath);
+        }
+
+        var titleRect = new Rectangle(14, Height - 44, Width - 28, 22);
+        TextRenderer.DrawText(g, Title, Theme.FontMedium, titleRect, Theme.Text,
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+
+        var subRect = new Rectangle(14, Height - 24, Width - 28, 18);
+        TextRenderer.DrawText(g, Subtitle, Theme.FontSmall, subRect, Theme.TextMuted,
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+    }
+
+    protected override void OnMouseEnter(EventArgs e)
+    {
+        _hover = true;
+        Invalidate();
+        base.OnMouseEnter(e);
+    }
+
+    protected override void OnMouseLeave(EventArgs e)
+    {
+        _hover = false;
+        Invalidate();
+        base.OnMouseLeave(e);
+    }
+}
+
 /// <summary>Чип игрового раздела в галерее: цветная точка, название игры и число прицелов в разделе.</summary>
 public sealed class GameChip : Control
 {
@@ -459,8 +568,21 @@ public sealed class NavButton : Control
 {
     private bool _hover;
     private bool _selected;
+    private string? _badge;
 
     public IconKind Icon { get; set; } = IconKind.Crosshair;
+
+    /// <summary>Небольшой бейдж справа в кнопке (например, «Новое»).</summary>
+    public string? Badge
+    {
+        get => _badge;
+        set
+        {
+            if (string.Equals(_badge, value, StringComparison.Ordinal)) return;
+            _badge = value;
+            Invalidate();
+        }
+    }
 
     public bool Selected
     {
@@ -511,6 +633,27 @@ public sealed class NavButton : Control
             new Rectangle(46, 0, Width - 52, Height),
             _selected || _hover ? Theme.Text : Theme.TextMuted,
             TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+
+        if (!string.IsNullOrEmpty(_badge))
+        {
+            const TextFormatFlags measureFlags = TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine;
+            Size textSize = TextRenderer.MeasureText(g, _badge!, Theme.FontTiny, new Size(200, 40), measureFlags);
+            int badgeW = textSize.Width + 14;
+            const int badgeH = 19;
+            float badgeX = Width - badgeW - 10f;
+            float badgeY = (Height - badgeH) / 2f;
+            var badgeRect = new RectangleF(badgeX, badgeY, badgeW, badgeH);
+            using (var badgePath = Theme.RoundedRect(badgeRect, badgeH / 2f))
+            using (var badgeBg = new SolidBrush(Theme.Accent))
+            {
+                g.FillPath(badgeBg, badgePath);
+            }
+
+            TextRenderer.DrawText(g, _badge!, Theme.FontTiny,
+                new Rectangle((int)badgeX, (int)badgeY, badgeW, badgeH),
+                Color.FromArgb(18, 18, 18),
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+        }
     }
 
     protected override void OnMouseEnter(EventArgs e)

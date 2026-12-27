@@ -188,6 +188,12 @@ public sealed partial class AppSettings
     /// </summary>
     public int PresetsVersion { get; set; }
 
+    /// <summary>Id выбранной схемы системных курсоров (см. CursorCatalog); null — стандартные курсоры Windows.</summary>
+    public string? SelectedCursor { get; set; }
+
+    /// <summary>Раздел «Курсоры» уже открывали — бейдж «Новое» в меню больше не показываем.</summary>
+    public bool CursorsBadgeSeen { get; set; }
+
     private const int CurrentPresetsVersion = 6;
 
     private static CrosshairProfile P(
@@ -366,6 +372,7 @@ public sealed partial class AppSettings
     {
         if (Profiles == null) Profiles = new List<CrosshairProfile>();
         Profiles.RemoveAll(p => p is null);
+        if (!string.IsNullOrEmpty(SelectedCursor) && CursorCatalog.Find(SelectedCursor) == null) SelectedCursor = null;
 
         if (Profiles.Count == 0)
         {

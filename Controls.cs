@@ -10,7 +10,8 @@ public enum IconKind
     Keyboard,
     Settings,
     Info,
-    Search
+    Search,
+    Cursor
 }
 
 public static class IconPainter
@@ -98,6 +99,22 @@ public static class IconPainter
                 float sr = s * 0.27f;
                 g.DrawEllipse(pen, cx - sr - s * 0.08f, cy - sr - s * 0.08f, sr * 2f, sr * 2f);
                 g.DrawLine(pen, cx + sr * 0.6f, cy + sr * 0.6f, r.X + s * 0.86f, r.Y + s * 0.86f);
+                break;
+            }
+            case IconKind.Cursor:
+            {
+                // Контур классической стрелки курсора.
+                var arrow = new[]
+                {
+                    new PointF(r.X + s * 0.26f, r.Y + s * 0.10f),
+                    new PointF(r.X + s * 0.26f, r.Y + s * 0.80f),
+                    new PointF(r.X + s * 0.43f, r.Y + s * 0.63f),
+                    new PointF(r.X + s * 0.56f, r.Y + s * 0.92f),
+                    new PointF(r.X + s * 0.69f, r.Y + s * 0.86f),
+                    new PointF(r.X + s * 0.56f, r.Y + s * 0.57f),
+                    new PointF(r.X + s * 0.80f, r.Y + s * 0.57f)
+                };
+                g.DrawPolygon(pen, arrow);
                 break;
             }
         }

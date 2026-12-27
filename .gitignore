@@ -27,6 +27,8 @@ TestResults/
 *.zip
 *.7z
 *.rar
+# Встроенный в приложение архив курсоров должен попадать в репозиторий.
+!Cursors/LiteCrossCursors.zip
 
 # ---- Logs, caches, temporary files ----
 *.log

@@ -254,6 +254,8 @@ namespace LiteCross
             public bool CloseToTray { get; set; } = true;
             public List<ProfileDto>? Profiles { get; set; }
             public int PresetsVersion { get; set; }
+            public string? SelectedCursor { get; set; }
+            public bool CursorsBadgeSeen { get; set; }
         }
 
         public static SettingsLoadResult Load()
@@ -306,6 +308,8 @@ namespace LiteCross
                     NextProfileHotkey = dto.NextProfileHotkey ?? "F9",
                     CloseToTray = dto.CloseToTray,
                     PresetsVersion = dto.PresetsVersion,
+                    SelectedCursor = dto.SelectedCursor,
+                    CursorsBadgeSeen = dto.CursorsBadgeSeen,
                     Profiles = new List<CrosshairProfile>()
                 };
 
@@ -366,6 +370,8 @@ namespace LiteCross
                     NextProfileHotkey = settings.NextProfileHotkey,
                     CloseToTray = settings.CloseToTray,
                     PresetsVersion = settings.PresetsVersion,
+                    SelectedCursor = settings.SelectedCursor,
+                    CursorsBadgeSeen = settings.CursorsBadgeSeen,
                     Profiles = settings.Profiles.Select(p => new ProfileDto
                     {
                         Name = p.Name,

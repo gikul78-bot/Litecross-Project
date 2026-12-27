@@ -29,9 +29,11 @@
   <ItemGroup>
     <Compile Include="..\*.cs" Exclude="..\obj\**;..\bin\**;..\netfx\**" Link="%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\Images\*.png" LogicalName="LiteCross.Images.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\Cursors\LiteCrossCursors.zip" LogicalName="LiteCross.Cursors.zip" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Drawing" />
     <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.IO.Compression" />
   </ItemGroup>
 
 </Project>

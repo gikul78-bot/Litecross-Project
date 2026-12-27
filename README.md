@@ -10,10 +10,10 @@ The crosshair is drawn by the app itself in its own transparent, layered, click-
 
 ## Screenshots
 
-| Profile gallery | Hotkeys |
-|:---:|:---:|
-| ![Profile gallery with game sections](docs/screenshots/gallery.png) | ![Hotkeys page](docs/screenshots/hotkeys.png) |
-| Main window: 60 presets, game sections, search and profile switcher | Global hotkeys, key bindings, how it works and safety notes |
+| Profile gallery | Hotkeys | Cursors |
+|:---:|:---:|:---:|
+| ![Profile gallery with game sections](docs/screenshots/gallery.png) | ![Hotkeys page](docs/screenshots/hotkeys.png) | ![Cursors section](docs/screenshots/cursors.png) |
+| Main window: 60 presets, game sections, search and profile switcher | Global hotkeys, key bindings, how it works and safety notes | System cursors in one click: 17 schemes, apply and reset |
 
 ## Features
 
@@ -25,6 +25,7 @@ The crosshair is drawn by the app itself in its own transparent, layered, click-
   - **30 Rust reference presets** recreated as closely as possible from the provided reference screenshot: 21 use the **Pixel art** style (a pixel matrix stored inside the profile, rendered with crisp squares, 1:1 at 100%) and 9 are **Image** presets (embedded PNGs). The reference screenshot's bottom row had cropped captions, so those presets have descriptive Russian names; the duplicate "Kickz" card is named "Kickz 2" to keep names unique.
   - 21 "trending"-style presets, 3 streamer-inspired profiles and 6 base profiles.
 - **Game sections, search and author badges** — filter chips with live counts (All / Rust / Fortnite / Misc; empty sections are hidden), search within the active section by name, style, game or author, an "inspired by" label on cards and an author badge rendered on previews.
+- **System cursors in one click** — a separate **Cursors** section (marked with a “New” badge in the sidebar until first opened) with 17 cursor schemes: OutLier Lightsout v2 (base pointer plus 14 pointer colours), OutLier and Modest Dark. Clicking a card applies the whole scheme to Windows at once (all 17 cursor roles, including animated busy/working cursors); the choice stays until you pick another scheme or **Standard** (Windows Aero). Cursor files are unpacked from an embedded archive to `%LOCALAPPDATA%\LiteCross\cursors`.
 - **Editor** — 13 crosshair styles (including image and pixel art), game section, main color, extra color (dot / core / disc cross), outline color and thickness, thickness, length, gap, dot size, opacity, monitor selection and X/Y offset from the center. Everything applies instantly and is saved automatically. Changing the game section immediately moves the card to the right gallery section.
 - **Global hotkeys** — work while the app is minimized in the tray, including in-game: `F8` toggles the overlay, `F9` switches to the next profile. Both keys are rebindable to any `F1`–`F12` on the Hotkeys page.
 - **Tray integration** — closing the window minimizes LiteCross to the tray by default while the crosshair keeps working. Exit from the tray menu or from Settings → Exit application.
@@ -34,8 +35,8 @@ The crosshair is drawn by the app itself in its own transparent, layered, click-
 ## System requirements
 
 - **OS:** Windows 10 or Windows 11, x64.
-- **Light build (recommended):** .NET Framework 4.7.1 or newer, already included in Windows 10/11. Only two files: `LiteCross.exe` and `LiteCross.exe.config` (~200 KB total).
-- **Self-contained build:** no runtime needed, a single ~66 MB `LiteCross.exe` with .NET 8 bundled.
+- **Light build (recommended):** .NET Framework 4.7.1 or newer, already included in Windows 10/11. Only two files: `LiteCross.exe` and `LiteCross.exe.config` (~2.2 MB total, including the embedded cursor pack).
+- **Self-contained build:** no runtime needed, a single ~68 MB `LiteCross.exe` with .NET 8 bundled.
 - **In-game:** use **borderless / windowed fullscreen**. Exclusive fullscreen mode is rendered by the game directly and hides any overlay.
 
 ## Installation (end users)
@@ -106,7 +107,7 @@ Notes:
 
 - There are **no runtime NuGet dependencies**. The netfx project references `Microsoft.NETFramework.ReferenceAssemblies` (build-only, `PrivateAssets="all"`) so it compiles on machines and CI runners without the .NET Framework 4.7.1 targeting pack.
 - The assembly version can be overridden at build time with `-p:Version=1.2.3`; the version shown in the UI is read from the assembly metadata.
-- The .NET 8 project compiles the shared `*.cs` files and embeds `Images\*.png`; the netfx project links the same files from the repository root.
+- The .NET 8 project compiles the shared `*.cs` files and embeds `Images\*.png` and `Cursors\LiteCrossCursors.zip`; the netfx project links the same files from the repository root.
 
 ## Continuous integration and releases
 
@@ -134,19 +135,21 @@ If the workflow fails to create a release, enable **Settings → Actions → Gen
 | `netfx\LiteCross.NetFx.csproj` | Lightweight .NET Framework 4.7.1 project |
 | `Program.cs` | Entry point, single-instance mutex, global exception handlers |
 | `MainForm.cs` | Main window, top bar, tray, hotkeys, auto-save |
-| `GalleryPage.cs`, `EditorPage.cs`, `HotkeysPage.cs`, `SettingsPage.cs` | Application pages |
+| `GalleryPage.cs`, `EditorPage.cs`, `HotkeysPage.cs`, `CursorsPage.cs`, `SettingsPage.cs` | Application pages |
 | `OverlayForm.cs` | Click-through layered overlay window (`UpdateLayeredWindow`) |
 | `CrosshairRenderer.cs` | Rendering of all crosshair styles, pixel art and images |
 | `Models.cs`, `RustPresets.cs` | Profile model, game catalog, built-in presets |
+| `Cursors.cs` | Cursor schemes catalog, extraction and applying system cursors |
 | `SettingsStore.cs` | JSON load/save, migrations, corrupt-file quarantine, atomic write |
 | `Diagnostics.cs` | Assembly version info and local error logging |
 | `Controls.cs`, `Controls2.cs`, `DarkComboBox.cs`, `Theme.cs` | Custom dark UI controls and theme |
 | `Native.cs`, `Compat.cs`, `CompatAttributes.cs` | Win32 interop and .NET Framework compatibility shims |
 | `Images\*.png` | Embedded image presets |
+| `Cursors\LiteCrossCursors.zip` | Embedded cursor pack (OutLier Lightsout v2, OutLier, Modest Dark) |
 | `packaging\README.txt` | Short usage guide bundled into the portable zip |
 | `build.bat` | Local build of both editions and the portable archive |
 | `.github\workflows\release.yml` | Tag-triggered release pipeline |
-| `docs\screenshots\` | README screenshots (`gallery.png`, `hotkeys.png`) |
+| `docs\screenshots\` | README screenshots (`gallery.png`, `hotkeys.png`, `cursors.png`) |
 | `README.ru.md` | Russian documentation |
 
 ## Security and privacy
@@ -172,6 +175,7 @@ LiteCross is an independent project and is **not affiliated with, endorsed by, o
 
 - Some streamer profiles are **inspired by** publicly available crosshair descriptions (for example, Steam Workshop pages). The author's exact configuration is not public; numeric parameters are approximations, not official settings.
 - Some embedded image presets (and the 30 Rust reference presets) were recreated from the user's reference screenshots. The MIT license covers the source code; third-party names, trademarks and imagery remain the property of their respective owners. **Make sure you have the right to redistribute these assets before publishing a release that includes them**; the original reference screenshots are not part of the repository.
+- The built-in cursor schemes (OutLier Lightsout v2, OutLier, Modest Dark) come from VSTHEMES.ORG and belong to their respective authors; they are bundled for convenience and can be replaced or removed.
 
 ## License
 

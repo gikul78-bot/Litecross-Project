@@ -10,6 +10,7 @@ public sealed class MainForm : Form
         Gallery,
         Editor,
         Hotkeys,
+        Cursors,
         Settings
     }
 
@@ -29,7 +30,7 @@ public sealed class MainForm : Form
     private string? _startupWarning;
 
     private SidebarPanel _sidebar = null!;
-    private NavButton _navGallery = null!, _navEditor = null!, _navHotkeys = null!, _navSettings = null!;
+    private NavButton _navGallery = null!, _navEditor = null!, _navHotkeys = null!, _navCursors = null!, _navSettings = null!;
     private Label _versionLabel = null!;
     private Panel _topBar = null!, _pageHost = null!;
     private DarkComboBox _profileCombo = null!;
@@ -41,6 +42,7 @@ public sealed class MainForm : Form
     private GalleryPage _galleryPage = null!;
     private EditorPage _editorPage = null!;
     private HotkeysPage _hotkeysPage = null!;
+    private CursorsPage _cursorsPage = null!;
     private SettingsPage _settingsPage = null!;
 
     private NotifyIcon? _trayIcon;
@@ -130,6 +132,8 @@ public sealed class MainForm : Form
         _navGallery = MakeNav("Прицелы", IconKind.Crosshair, 86);
         _navEditor = MakeNav("Редактор", IconKind.Editor, 130);
         _navHotkeys = MakeNav("Горячие клавиши", IconKind.Keyboard, 174);
+        _navCursors = MakeNav("Курсоры", IconKind.Cursor, 218);
+        _navCursors.Badge = Settings.CursorsBadgeSeen ? null : "Новое";
         _navSettings = new NavButton
         {
             Text = "Настройки",
@@ -148,10 +152,12 @@ public sealed class MainForm : Form
         _navGallery.Click += (_, _) => ShowPage(PageId.Gallery);
         _navEditor.Click += (_, _) => ShowPage(PageId.Editor);
         _navHotkeys.Click += (_, _) => ShowPage(PageId.Hotkeys);
+        _navCursors.Click += (_, _) => ShowPage(PageId.Cursors);
         _navSettings.Click += (_, _) => ShowPage(PageId.Settings);
         _sidebar.Controls.Add(_navGallery);
         _sidebar.Controls.Add(_navEditor);
         _sidebar.Controls.Add(_navHotkeys);
+        _sidebar.Controls.Add(_navCursors);
         _sidebar.Controls.Add(_navSettings);
         _sidebar.Controls.Add(_versionLabel);
         _sidebar.Resize += (_, _) => LayoutSidebar();
@@ -220,10 +226,12 @@ public sealed class MainForm : Form
         _galleryPage = new GalleryPage(this) { Dock = DockStyle.Fill };
         _editorPage = new EditorPage(this) { Dock = DockStyle.Fill };
         _hotkeysPage = new HotkeysPage(this) { Dock = DockStyle.Fill };
+        _cursorsPage = new CursorsPage(this) { Dock = DockStyle.Fill };
         _settingsPage = new SettingsPage(this) { Dock = DockStyle.Fill };
         _pageHost.Controls.Add(_galleryPage);
         _pageHost.Controls.Add(_editorPage);
         _pageHost.Controls.Add(_hotkeysPage);
+        _pageHost.Controls.Add(_cursorsPage);
         _pageHost.Controls.Add(_settingsPage);
 
         right.Controls.Add(_pageHost);
@@ -462,12 +470,22 @@ public sealed class MainForm : Form
         _galleryPage.Visible = page == PageId.Gallery;
         _editorPage.Visible = page == PageId.Editor;
         _hotkeysPage.Visible = page == PageId.Hotkeys;
+        _cursorsPage.Visible = page == PageId.Cursors;
         _settingsPage.Visible = page == PageId.Settings;
 
         _navGallery.Selected = page == PageId.Gallery;
         _navEditor.Selected = page == PageId.Editor;
         _navHotkeys.Selected = page == PageId.Hotkeys;
+        _navCursors.Selected = page == PageId.Cursors;
         _navSettings.Selected = page == PageId.Settings;
+
+        // Бейдж «Новое» у раздела «Курсоры» показывается до первого открытия страницы.
+        if (page == PageId.Cursors && !Settings.CursorsBadgeSeen)
+        {
+            Settings.CursorsBadgeSeen = true;
+            _navCursors.Badge = null;
+            SaveSettingsDebounced();
+        }
 
         switch (page)
         {
@@ -480,10 +498,32 @@ public sealed class MainForm : Form
             case PageId.Hotkeys:
                 _hotkeysPage.OnPageShown();
                 break;
+            case PageId.Cursors:
+                _cursorsPage.OnPageShown();
+                break;
             case PageId.Settings:
                 _settingsPage.OnPageShown();
                 break;
         }
+    }
+
+    /// <summary>Применяет схему системных курсоров Windows; null — стандартные курсоры (Aero).</summary>
+    public void SelectCursorScheme(CursorScheme? scheme)
+    {
+        if (!CursorManager.Apply(scheme, out string? error))
+        {
+            MessageBox.Show(
+                this,
+                "Не удалось применить курсоры.\n\n" + error,
+                "LiteCross — курсоры",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
+            return;
+        }
+
+        Settings.SelectedCursor = scheme?.Id;
+        _cursorsPage.RefreshSelection();
+        SaveSettingsDebounced();
     }
 
     public (bool ok, string message) ApplyHotkeys(string toggleName, string nextName)
@@ -591,6 +631,9 @@ public sealed class MainForm : Form
         _overlay.SetOverlayVisible(Settings.OverlayEnabled && !_exiting);
         _galleryPage.RefreshCards(true);
         _editorPage.BindProfile();
+        CursorManager.Apply(null, out _);
+        _navCursors.Badge = Settings.CursorsBadgeSeen ? null : "Новое";
+        _cursorsPage.RefreshSelection();
         _settingsPage.RefreshFromSettings();
         _hotkeysPage.RefreshFromSettings();
         UpdateOverlayLabel();
