@@ -35,13 +35,32 @@ public sealed class CursorsPage : UserControl
         });
         header.Controls.Add(new Label
         {
-            Text = "Системный курсор Windows в один клик: выбери набор — он применится сразу и останется до ручного сброса.",
+            Text = "Системный курсор Windows в один клик: выбери пак — он применится сразу и останется до нажатия «Сбросить курсор».",
             Font = Theme.FontRegular,
             ForeColor = Theme.TextMuted,
             BackColor = Theme.Bg,
             AutoSize = true,
             Location = new Point(1, 36)
         });
+
+        // Кнопка ручного сброса: возвращает стандартные курсоры Windows (Aero).
+        var resetButton = new RoundedButton
+        {
+            Text = "Сбросить курсор",
+            Size = new Size(150, 32),
+            CornerRadius = 6,
+            FillColor = Theme.Surface,
+            HoverColor = Theme.SurfaceHover,
+            PressedColor = Theme.SurfaceLight,
+            BorderColor = Theme.BorderLight,
+            TextColor = Theme.Text,
+            Font = Theme.FontRegular
+        };
+        resetButton.Click += (_, _) => _owner.SelectCursorScheme(null);
+        resetButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        header.Controls.Add(resetButton);
+        header.Resize += (_, _) => resetButton.Location = new Point(Math.Max(0, header.ClientSize.Width - resetButton.Width), 4);
+        resetButton.Location = new Point(Math.Max(0, header.ClientSize.Width - resetButton.Width), 4);
 
         _cardsPanel = new FlowLayoutPanel
         {
