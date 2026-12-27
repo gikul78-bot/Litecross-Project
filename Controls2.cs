@@ -340,7 +340,7 @@ public sealed class CursorCard : Control
     private bool _selected;
 
     public CursorScheme? Scheme { get; set; }
-    public string PreviewPath { get; set; } = string.Empty;
+    public string[] PreviewPaths { get; set; } = Array.Empty<string>();
     public string Title { get; set; } = string.Empty;
     public string Subtitle { get; set; } = string.Empty;
 
@@ -388,26 +388,7 @@ public sealed class CursorCard : Control
             g.SetClip(previewPath, CombineMode.Intersect);
             using (var pbg = new SolidBrush(Theme.PreviewBg)) g.FillRectangle(pbg, preview);
 
-            CursorPreview.Draw(g, PreviewPath, preview);
-
-            if (_selected)
-            {
-                const string badge = "Активен";
-                const TextFormatFlags measureFlags = TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine;
-                int textW = TextRenderer.MeasureText(g, badge, Theme.FontTiny, new Size(200, 40), measureFlags).Width;
-                int pillW = textW + 14;
-                var pill = new RectangleF(preview.Right - pillW - 8f, preview.Y + 8f, pillW, 18f);
-                using (var pillPath = Theme.RoundedRect(pill, 9f))
-                using (var pillBg = new SolidBrush(Theme.Accent))
-                {
-                    g.FillPath(pillBg, pillPath);
-                }
-
-                TextRenderer.DrawText(g, badge, Theme.FontTiny,
-                    new Rectangle((int)pill.X, (int)pill.Y, pillW, 18),
-                    Color.FromArgb(18, 18, 18),
-                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
-            }
+            DrawPreviewGrid(g, preview);
 
             g.Clip = oldClip;
         }
@@ -422,9 +403,54 @@ public sealed class CursorCard : Control
         TextRenderer.DrawText(g, Title, Theme.FontMedium, titleRect, Theme.Text,
             TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
 
-        var subRect = new Rectangle(14, Height - 24, Width - 28, 18);
+        int subtitleWidth = Width - 28;
+        if (_selected)
+        {
+            const string badge = "Активен";
+            const TextFormatFlags measureFlags = TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine;
+            int textW = TextRenderer.MeasureText(g, badge, Theme.FontTiny, new Size(200, 40), measureFlags).Width;
+            int pillW = textW + 14;
+            var pill = new RectangleF(Width - 14f - pillW, Height - 25f, pillW, 18f);
+            using (var pillPath = Theme.RoundedRect(pill, 9f))
+            using (var pillBg = new SolidBrush(Theme.Accent))
+            {
+                g.FillPath(pillBg, pillPath);
+            }
+
+            TextRenderer.DrawText(g, badge, Theme.FontTiny,
+                new Rectangle((int)pill.X, (int)pill.Y, pillW, 18),
+                Color.FromArgb(18, 18, 18),
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+            subtitleWidth = Math.Max(30, (int)pill.X - 20);
+        }
+
+        var subRect = new Rectangle(14, Height - 24, subtitleWidth, 18);
         TextRenderer.DrawText(g, Subtitle, Theme.FontSmall, subRect, Theme.TextMuted,
             TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+    }
+
+    // Превью пака: все виды курсоров из набора сеткой, как в «Демонстрации» пака.
+    private void DrawPreviewGrid(Graphics g, RectangleF preview)
+    {
+        var paths = PreviewPaths;
+        if (paths == null || paths.Length == 0) return;
+
+        const int cols = 6;
+        const int cell = 30;
+        const int icon = 22;
+        int rows = (paths.Length + cols - 1) / cols;
+        float top = preview.Y + (preview.Height - rows * cell) / 2f;
+
+        for (int row = 0; row < rows; row++)
+        {
+            int inRow = Math.Min(cols, paths.Length - row * cols);
+            float left = preview.X + (preview.Width - inRow * cell) / 2f + (cell - icon) / 2f;
+            float y = top + row * cell + (cell - icon) / 2f;
+            for (int col = 0; col < inRow; col++)
+            {
+                CursorPreview.DrawIcon(g, paths[row * cols + col], left + col * cell, y, icon);
+            }
+        }
     }
 
     protected override void OnMouseEnter(EventArgs e)

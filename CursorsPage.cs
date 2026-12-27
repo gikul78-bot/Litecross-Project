@@ -58,6 +58,8 @@ public sealed class CursorsPage : UserControl
         root.Controls.Add(_cardsPanel, 0, 1);
         Controls.Add(root);
 
+        // Файлы нужны уже для превью карточек, поэтому распаковываем встроенный архив сразу.
+        CursorManager.EnsureExtracted();
         BuildCards();
     }
 
@@ -76,25 +78,14 @@ public sealed class CursorsPage : UserControl
         foreach (var c in oldControls) c.Dispose();
         _cards.Clear();
 
-        // Первая карточка — сброс на стандартные курсоры Windows (Aero).
-        var standard = new CursorCard
-        {
-            Scheme = null,
-            PreviewPath = CursorManager.StandardPointerPath,
-            Title = "Стандартный",
-            Subtitle = "Курсоры Windows (Aero)"
-        };
-        standard.Click += (_, _) => _owner.SelectCursorScheme(null);
-        _cards.Add(standard);
-        _cardsPanel.Controls.Add(standard);
-
+        // Только паки из архивов пользователя: OutLier Lightsout v2, OutLier и Modest Dark.
         foreach (var scheme in CursorCatalog.Schemes)
         {
             var captured = scheme;
             var card = new CursorCard
             {
                 Scheme = scheme,
-                PreviewPath = CursorManager.PointerPath(scheme),
+                PreviewPaths = CursorCatalog.FilesOf(scheme).Select(CursorManager.PathOf).ToArray(),
                 Title = scheme.Title,
                 Subtitle = scheme.Subtitle
             };
@@ -110,13 +101,9 @@ public sealed class CursorsPage : UserControl
     public void RefreshSelection()
     {
         string? selected = _owner.Settings.SelectedCursor;
-        bool standardActive = string.IsNullOrEmpty(selected) && CursorManager.IsStandardApplied();
         foreach (var card in _cards)
         {
-            bool isSelected = card.Scheme != null
-                ? string.Equals(card.Scheme.Id, selected, StringComparison.Ordinal)
-                : standardActive;
-            card.Selected = isSelected;
+            card.Selected = card.Scheme != null && string.Equals(card.Scheme.Id, selected, StringComparison.Ordinal);
         }
     }
 

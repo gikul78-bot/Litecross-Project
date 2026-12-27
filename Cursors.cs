@@ -17,7 +17,7 @@ public sealed class CursorScheme
     public IReadOnlyDictionary<string, string> RoleFiles { get; set; } = new Dictionary<string, string>();
 }
 
-/// <summary>Встроенные схемы курсоров из наборов OutLier Lightsout v2 (базовый и 14 цветов указателя), OutLier и Modest Dark.</summary>
+/// <summary>Встроенные паки курсоров из архивов пользователя: OutLier Lightsout v2, OutLier и Modest Dark.</summary>
 public static class CursorCatalog
 {
     /// <summary>Роли курсоров в порядке стандартного списка Windows (Control Panel → Cursors → Schemes).</summary>
@@ -27,44 +27,29 @@ public static class CursorCatalog
         "SizeNS", "SizeWE", "SizeNWSE", "SizeNESW", "SizeAll", "UpArrow", "Hand", "Pin", "Person"
     };
 
-    private static readonly (string Key, string Title)[] BonusColors =
-    {
-        ("aurora", "Aurora"),
-        ("blue-deep", "Blue Deep"),
-        ("blue-ice", "Blue Ice"),
-        ("blue-indigo", "Blue Indigo"),
-        ("blue-sky", "Blue Sky"),
-        ("candy", "Candy"),
-        ("gold", "Gold"),
-        ("grape", "Grape"),
-        ("lava", "Lava"),
-        ("lime", "Lime"),
-        ("mint", "Mint"),
-        ("peach", "Peach"),
-        ("rose", "Rose"),
-        ("sunset", "Sunset")
-    };
-
     public static readonly IReadOnlyList<CursorScheme> Schemes;
 
     static CursorCatalog()
     {
-        var list = new List<CursorScheme>();
-
-        // OutLier Lightsout v2: базовый указатель + 14 цветовых вариантов из папки Bonus.
-        list.Add(MakeLightsout("lightsout", "OutLier Lightsout v2", "Базовый · 17 курсоров", "lightsout/ol_pointer.cur"));
-        foreach (var (key, title) in BonusColors)
+        // Только три пака из архивов пользователя: OutLier Lightsout v2, OutLier и Modest Dark.
+        Schemes = new List<CursorScheme>
         {
-            list.Add(MakeLightsout(
-                "lightsout-" + key,
-                title,
-                "Lightsout v2 · цвет указателя",
-                "lightsout/bonus/ol_pointer_" + key + ".cur"));
+            MakeLightsout("lightsout", "OutLier Lightsout v2", "17 курсоров", "lightsout/ol_pointer.cur"),
+            MakeOutlier(),
+            MakeModest()
+        };
+    }
+
+    /// <summary>Все файлы схемы в порядке ролей Windows — для превью карточки (все виды курсоров пака).</summary>
+    public static string[] FilesOf(CursorScheme scheme)
+    {
+        var files = new List<string>();
+        foreach (var role in RoleOrder)
+        {
+            if (scheme.RoleFiles.TryGetValue(role, out string? relative)) files.Add(relative);
         }
 
-        list.Add(MakeOutlier());
-        list.Add(MakeModest());
-        Schemes = list;
+        return files.ToArray();
     }
 
     public static CursorScheme? Find(string? id) =>
@@ -102,7 +87,7 @@ public static class CursorCatalog
     {
         Id = "outlier",
         Title = "OutLier",
-        Subtitle = "Исходный набор · 17 курсоров",
+        Subtitle = "17 курсоров",
         PointerFile = "outlier/ol_pointer.cur",
         RoleFiles = new Dictionary<string, string>(StringComparer.Ordinal)
         {
@@ -130,7 +115,7 @@ public static class CursorCatalog
     {
         Id = "modest-dark",
         Title = "Modest Dark",
-        Subtitle = "Тёмный минимализм · 17 курсоров",
+        Subtitle = "17 курсоров",
         PointerFile = "modest-dark/pointer.cur",
         RoleFiles = new Dictionary<string, string>(StringComparer.Ordinal)
         {
@@ -159,7 +144,7 @@ public static class CursorCatalog
 public static class CursorManager
 {
     private const string PackResourceName = "LiteCross.Cursors.zip";
-    private const string PackVersion = "1";
+    private const string PackVersion = "2";
     private const string CursorsRegistryPath = @"Control Panel\Cursors";
 
     /// <summary>Стандартная схема Windows (Aero): роль → файл в %SystemRoot%\cursors; пустая строка — встроенный курсор Windows.</summary>
@@ -195,12 +180,12 @@ public static class CursorManager
     private static string WindowsCursorsFolder => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.Windows), "cursors");
 
-    /// <summary>Путь к стандартному указателю Windows — для превью карточки «Стандартный».</summary>
-    public static string StandardPointerPath => Path.Combine(WindowsCursorsFolder, "aero_arrow.cur");
+    /// <summary>Полный путь к файлу курсора по относительному пути из архива.</summary>
+    public static string PathOf(string relative) =>
+        Path.Combine(RootFolder, relative.Replace('/', Path.DirectorySeparatorChar));
 
-    /// <summary>Полный путь к файлу указателя схемы (для превью и применения).</summary>
-    public static string PointerPath(CursorScheme scheme) =>
-        Path.Combine(RootFolder, scheme.PointerFile.Replace('/', Path.DirectorySeparatorChar));
+    /// <summary>Полный путь к указателю схемы.</summary>
+    public static string PointerPath(CursorScheme scheme) => PathOf(scheme.PointerFile);
 
     /// <summary>Распаковывает встроенный архив курсоров в %LOCALAPPDATA%\LiteCross\cursors (один раз на версию архива).</summary>
     public static string EnsureExtracted()
@@ -304,21 +289,6 @@ public static class CursorManager
         }
     }
 
-    /// <summary>Проверяет, что сейчас применена стандартная схема курсоров Windows (Aero).</summary>
-    public static bool IsStandardApplied()
-    {
-        try
-        {
-            using var key = Registry.CurrentUser.OpenSubKey(CursorsRegistryPath);
-            if (key?.GetValue("Arrow") is not string arrow || string.IsNullOrWhiteSpace(arrow)) return false;
-            return string.Equals(arrow.Trim(), StandardPointerPath, StringComparison.OrdinalIgnoreCase);
-        }
-        catch
-        {
-            return false;
-        }
-    }
-
     /// <summary>Определяет, какая из встроенных схем сейчас применена (по значению Arrow в реестре). null — не наша схема.</summary>
     public static string? DetectAppliedSchemeId()
     {
@@ -345,36 +315,41 @@ public static class CursorManager
 /// <summary>Кэш загруженных HCURSOR для превью карточек раздела «Курсоры».</summary>
 internal static class CursorPreview
 {
-    private const int PreviewSize = 64;
     private static readonly Dictionary<string, IntPtr> Cache = new(StringComparer.OrdinalIgnoreCase);
 
-    public static void Draw(Graphics g, string path, RectangleF area)
+    private static IntPtr GetHandle(string path)
     {
-        if (string.IsNullOrEmpty(path)) return;
-        if (!Cache.TryGetValue(path, out IntPtr handle))
+        if (Cache.TryGetValue(path, out IntPtr cached)) return cached;
+
+        IntPtr handle = IntPtr.Zero;
+        try
+        {
+            if (File.Exists(path))
+            {
+                handle = Native.LoadImage(IntPtr.Zero, path, Native.IMAGE_CURSOR, 0, 0, Native.LR_LOADFROMFILE);
+                if (handle == IntPtr.Zero) handle = Native.LoadCursorFromFile(path);
+            }
+        }
+        catch
         {
             handle = IntPtr.Zero;
-            try
-            {
-                if (File.Exists(path))
-                    handle = Native.LoadImage(IntPtr.Zero, path, Native.IMAGE_CURSOR, 0, 0, Native.LR_LOADFROMFILE);
-            }
-            catch
-            {
-                handle = IntPtr.Zero;
-            }
-
-            Cache[path] = handle;
         }
 
+        Cache[path] = handle;
+        return handle;
+    }
+
+    /// <summary>Рисует курсор из файла .cur/.ani в квадрат size×size с левым верхним углом (x, y).</summary>
+    public static void DrawIcon(Graphics g, string path, float x, float y, int size)
+    {
+        if (string.IsNullOrEmpty(path)) return;
+        IntPtr handle = GetHandle(path);
         if (handle == IntPtr.Zero) return;
 
-        float x = area.X + (area.Width - PreviewSize) / 2f;
-        float y = area.Y + (area.Height - PreviewSize) / 2f;
         IntPtr hdc = g.GetHdc();
         try
         {
-            Native.DrawIconEx(hdc, (int)Math.Round(x), (int)Math.Round(y), handle, PreviewSize, PreviewSize, 0, IntPtr.Zero, Native.DI_NORMAL);
+            Native.DrawIconEx(hdc, (int)Math.Round(x), (int)Math.Round(y), handle, size, size, 0, IntPtr.Zero, Native.DI_NORMAL);
         }
         finally
         {
