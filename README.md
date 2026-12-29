@@ -2,6 +2,8 @@
 
 **English** | [Русский](README.ru.md)
 
+**Website:** https://gikul78-bot.github.io/Litecross-Project/ · **Download:** https://github.com/gikul78-bot/Litecross-Project/releases/latest
+
 LiteCross is a lightweight external crosshair overlay for Windows 10/11 with a dark, Crosshair X–inspired interface. It was built with **Rob Run** in mind, but it works on top of any window running in borderless or windowed-fullscreen mode.
 
 The crosshair is drawn by the app itself in its own transparent, layered, click-through window placed above other windows. LiteCross **does not touch the game**: no injection, no memory reading, no hooks, no drivers and no anti-cheat bypass. The overlay window is transparent to mouse clicks and never takes focus.

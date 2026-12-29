@@ -96,6 +96,8 @@ button{font:inherit}
 .dl-links a:hover{color:var(--muted)}
 .dl-sep{color:#3a3a3a}
 .small-note{margin:14px 0 0;font-size:.78rem;color:var(--dim)}
+.dl-count{margin:9px 0 0;font-size:.82rem;color:var(--muted)}
+.dl-count::before{content:"";display:inline-block;width:6px;height:6px;margin-right:7px;border-radius:50%;background:#4ade80;vertical-align:1px}
 
 /* hero art: плавающие панели как на референсе */
 .hero-art{position:relative;height:470px;min-width:0}
@@ -268,6 +270,7 @@ footer.site{border-top:1px solid var(--line);padding:40px 0 56px}
             <span class="dl-sep">·</span>
             <a href="https://github.com/gikul78-bot/Litecross-Project/releases/latest" data-i18n="dl.release">Все релизы</a>
           </p>
+          <p class="dl-count" id="dl-count" hidden></p>
           <p class="small-note" data-i18n="hero.smartscreen">Если Windows предупредит о защите ПК, нажмите «Подробнее» → «Выполнить в любом случае».</p>
         </div>
       </div>
@@ -493,6 +496,7 @@ footer.site{border-top:1px solid var(--line);padding:40px 0 56px}
       "dl.alt.net8": "Нужна самая лёгкая версия? Перейти на портативную сборку (~1,9\u00A0МБ)",
       "dl.sums": "Контрольные суммы SHA-256",
       "dl.release": "Все релизы",
+      "dl.count": "Скачано с сайта: {n} раз",
       "art.profile.meta": "Rust · Пиксель-арт",
       "art.profile.note": "Активный",
       "art.hotkeys": "Хоткеи",
@@ -582,6 +586,7 @@ footer.site{border-top:1px solid var(--line);padding:40px 0 56px}
       "dl.alt.net8": "Want the lightest version? Switch to the portable build (~1.9\u00A0MB)",
       "dl.sums": "SHA-256 checksums",
       "dl.release": "All releases",
+      "dl.count": "Downloaded from the site: {n} times",
       "art.profile.meta": "Rust · Pixel art",
       "art.profile.note": "Active",
       "art.hotkeys": "Hotkeys",
@@ -654,6 +659,39 @@ footer.site{border-top:1px solid var(--line);padding:40px 0 56px}
     ru: { light: "1,9 МБ", net8: "62,2 МБ" },
     en: { light: "1.9 MB", net8: "62.2 MB" }
   };
+  var COUNT_GET = "https://abacus.jasoncameron.dev/get/gikul78-bot-litecross/download-clicks";
+  var COUNT_HIT = "https://abacus.jasoncameron.dev/hit/gikul78-bot-litecross/download-clicks";
+  var dlCount = 0;
+
+  function renderCount() {
+    var el = document.getElementById("dl-count");
+    if (!el) return;
+    if (dlCount > 0) {
+      el.textContent = t("dl.count").replace("{n}", dlCount);
+      el.hidden = false;
+    } else {
+      el.hidden = true;
+    }
+  }
+
+  function loadCount() {
+    if (!window.fetch) return;
+    fetch(COUNT_GET, { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d && typeof d.value === "number") { dlCount = d.value; renderCount(); } })
+      .catch(function () {});
+  }
+
+  function hitCount() {
+    dlCount += 1;
+    renderCount();
+    if (!window.fetch) return;
+    fetch(COUNT_HIT, { keepalive: true })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d && typeof d.value === "number") { dlCount = d.value; renderCount(); } })
+      .catch(function () {});
+  }
+
   var STORAGE_KEY = "litecross-lang";
   var state = { lang: "ru", build: "light" };
 
@@ -709,6 +747,7 @@ footer.site{border-top:1px solid var(--line);padding:40px 0 56px}
     enBtn.classList.toggle("on", lang === "en");
     enBtn.setAttribute("aria-pressed", lang === "en" ? "true" : "false");
     renderBuild();
+    renderCount();
     try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) {}
   }
 
@@ -719,6 +758,16 @@ footer.site{border-top:1px solid var(--line);padding:40px 0 56px}
   document.getElementById("dl-alt").addEventListener("click", function () {
     state.build = state.build === "light" ? "net8" : "light";
     renderBuild();
+  });
+  document.addEventListener("click", function (e) {
+    var node = e.target;
+    while (node && node.nodeType === 1) {
+      if (node.tagName === "A" && node.href && node.href.indexOf("/releases/latest/download/Lite") !== -1) {
+        hitCount();
+        break;
+      }
+      node = node.parentNode;
+    }
   });
 
   var header = document.querySelector(".top");
@@ -734,6 +783,7 @@ footer.site{border-top:1px solid var(--line);padding:40px 0 56px}
     if (stored === "ru" || stored === "en") saved = stored;
   } catch (e) {}
   applyLang(saved);
+  loadCount();
 })();
 </script>
 </body>
